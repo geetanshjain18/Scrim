@@ -288,4 +288,40 @@ test.describe('Before You Share — E2E Test Suite', () => {
     await expect(page.locator('#tab-sanitized')).toHaveClass(/is-active/);
     await expect(page.locator('.sanitized-view .r[data-i="0"]')).toHaveClass(/is-active/);
   });
+  test('12. Theme switch: Carbon persists across reloads and passes axe in both themes', async ({
+    page,
+  }) => {
+    const serious = async () => {
+      // eslint-disable-next-line @typescript-eslint/no-explicit-any
+      const results = await new AxeBuilder({ page: page as any }).analyze();
+      return results.violations.filter((v) => v.impact === 'serious' || v.impact === 'critical');
+    };
+
+    await page.click('[data-theme-choice="dark"]');
+    await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
+    await expect(page.locator('[data-theme-choice="dark"]')).toHaveAttribute(
+      'aria-checked',
+      'true',
+    );
+
+    await page.reload();
+    await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
+    expect(await serious()).toEqual([]);
+    await page.click('#btn-empty-load-sample');
+    expect(await serious()).toEqual([]);
+
+    await page.focus('[data-theme-choice="dark"]');
+    await page.keyboard.press('ArrowLeft');
+    await expect(page.locator('html')).toHaveAttribute('data-theme', 'light');
+    expect(await serious()).toEqual([]);
+
+    await page.click('[data-theme-choice="system"]');
+    await expect(page.locator('html')).not.toHaveAttribute('data-theme', /.+/);
+  });
+
+  test('13. Mobile-only button stays hidden on desktop', async ({ page }) => {
+    await page.click('#btn-empty-load-sample');
+    await page.click('.source-view .m[data-i="0"]');
+    await expect(page.locator('#btn-mobile-show-sanitized')).toBeHidden();
+  });
 });

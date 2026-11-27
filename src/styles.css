@@ -31,29 +31,100 @@
   src: url('./fonts/ibm-plex-mono-500.woff2') format('woff2');
 }
 
+/* Theme tokens -------------------------------------------------------------
+   Paper (light) is the default. Carbon (dark) applies when the OS prefers dark
+   and the reader has not chosen Paper, or when the reader chooses Carbon.
+   Entity hues are tuned per theme so tints and text both clear WCAG AA. */
 :root {
-  --paper: #f5f4f0;
-  --surface: #ffffff;
-  --sunk: #efeee9;
-  --ink: #1c1c1a;
-  --ink-2: #4a4945;
-  --muted: #6b6a64;
-  --rule: #dad8d1;
-  --rule-strong: #c4c1b8;
-  --warn-bg: #fbf3e4;
-  --warn-rule: #e0c48f;
+  color-scheme: light;
 
-  /* Entity type colors */
+  --paper: #f4f3ee;
+  --surface: #ffffff;
+  --sunk: #efede7;
+  --ink: #1b1b19;
+  --ink-2: #4a4944;
+  --muted: #6b6963;
+  --rule: #dcd9d1;
+  --rule-strong: #c2bfb5;
+  --primary-hover: #000000;
+  --focus: #1b1b19;
+  --ok: #2f7a3e;
+  --warn-bg: #fbf2e1;
+  --warn-rule: #dfc08a;
+  --tint: 11%;
+  --tint-active: 22%;
+  --overlay: rgb(244 243 238 / 0.94);
+
   --c-email: #2f5d8a;
   --c-phone: #3d6b45;
   --c-ip: #5b4b8a;
   --c-pan: #7b5d15;
   --c-aadhaar: #9a4a2a;
   --c-card: #8c2f39;
-  --c-name: #555555;
+  --c-name: #55534e;
 
   --font-ui: 'IBM Plex Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
   --font-doc: 'IBM Plex Mono', Menlo, Consolas, monospace;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme='light']) {
+    color-scheme: dark;
+
+    --paper: #121211;
+    --surface: #1a1a18;
+    --sunk: #222220;
+    --ink: #ecebe5;
+    --ink-2: #bdbab2;
+    --muted: #8f8c85;
+    --rule: #2d2c29;
+    --rule-strong: #45433e;
+    --primary-hover: #ffffff;
+    --focus: #ecebe5;
+    --ok: #74c487;
+    --warn-bg: #2b2416;
+    --warn-rule: #6b5427;
+    --tint: 17%;
+    --tint-active: 30%;
+    --overlay: rgb(18 18 17 / 0.94);
+
+    --c-email: #82abd8;
+    --c-phone: #86bd8f;
+    --c-ip: #ab9de0;
+    --c-pan: #d6b264;
+    --c-aadhaar: #e3946f;
+    --c-card: #e88591;
+    --c-name: #b3b0a8;
+  }
+}
+
+:root[data-theme='dark'] {
+  color-scheme: dark;
+
+  --paper: #121211;
+  --surface: #1a1a18;
+  --sunk: #222220;
+  --ink: #ecebe5;
+  --ink-2: #bdbab2;
+  --muted: #8f8c85;
+  --rule: #2d2c29;
+  --rule-strong: #45433e;
+  --primary-hover: #ffffff;
+  --focus: #ecebe5;
+  --ok: #74c487;
+  --warn-bg: #2b2416;
+  --warn-rule: #6b5427;
+  --tint: 17%;
+  --tint-active: 30%;
+  --overlay: rgb(18 18 17 / 0.94);
+
+  --c-email: #82abd8;
+  --c-phone: #86bd8f;
+  --c-ip: #ab9de0;
+  --c-pan: #d6b264;
+  --c-aadhaar: #e3946f;
+  --c-card: #e88591;
+  --c-name: #b3b0a8;
 }
 
 *,
@@ -81,7 +152,7 @@ body {
 }
 
 :focus-visible {
-  outline: 2px solid var(--ink);
+  outline: 2px solid var(--focus);
   outline-offset: 2px;
 }
 
@@ -127,7 +198,7 @@ body {
 .app-header {
   display: flex;
   align-items: center;
-  justify-content: space-between;
+  justify-content: flex-start;
   height: 56px;
   border-bottom: 1px solid var(--rule);
   gap: 16px;
@@ -140,11 +211,13 @@ body {
   gap: 10px;
 }
 
-.brand-bar {
-  display: inline-block;
-  width: 18px;
-  height: 9px;
-  background-color: var(--ink);
+.brand-mark {
+  flex-shrink: 0;
+  fill: var(--ink);
+}
+
+.brand-mark .brand-line {
+  opacity: 0.38;
 }
 
 .brand-title {
@@ -152,15 +225,72 @@ body {
   font-weight: 600;
   letter-spacing: -0.01em;
   color: var(--ink);
+  white-space: nowrap;
+}
+
+.brand-tagline {
+  margin-left: 6px;
+  padding-left: 14px;
+  border-left: 1px solid var(--rule-strong);
+  font-size: 13px;
+  color: var(--muted);
+  white-space: nowrap;
 }
 
 .header-actions {
   display: flex;
   align-items: center;
   gap: 8px;
+  margin-left: auto;
+}
+
+/* Theme switch: System / Paper / Carbon */
+.theme-switch {
+  display: inline-flex;
+  flex-shrink: 0;
+  padding: 2px;
+  gap: 2px;
+  border: 1px solid var(--rule-strong);
+  border-radius: 3px;
+  background: var(--surface);
+}
+
+.theme-btn {
+  display: inline-grid;
+  place-items: center;
+  width: 28px;
+  height: 26px;
+  border: 0;
+  border-radius: 2px;
+  background: transparent;
+  color: var(--muted);
+  cursor: pointer;
+}
+
+.theme-btn svg {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.4;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.theme-btn:hover {
+  color: var(--ink);
+  background: var(--sunk);
+}
+
+.theme-btn[aria-checked='true'] {
+  background: var(--ink);
+  color: var(--surface);
+}
+
+.theme-btn:focus-visible {
+  outline-offset: 1px;
 }
 
 .privacy-badge {
+  margin-left: 8px;
   display: flex;
   align-items: center;
   gap: 6px;
@@ -173,7 +303,7 @@ body {
   width: 8px;
   height: 8px;
   border-radius: 50%;
-  border: 1.5px solid #2e7d32;
+  border: 1.5px solid var(--ok);
   background: transparent;
   display: inline-block;
 }
@@ -370,7 +500,8 @@ body {
 }
 
 .btn-primary:hover:not(:disabled) {
-  background: #000000;
+  background: var(--primary-hover);
+  border-color: var(--primary-hover);
 }
 
 .btn-secondary:hover:not(:disabled) {
@@ -491,6 +622,7 @@ body {
 
 /* Textarea & Document view */
 .source-textarea {
+  caret-color: var(--ink);
   width: 100%;
   height: 100%;
   padding: 16px;
@@ -584,6 +716,7 @@ body {
 
 /* Matches and Highlight styling */
 .m {
+  color: inherit;
   position: relative;
   cursor: pointer;
   border-radius: 1px;
@@ -614,15 +747,15 @@ body {
 }
 
 .m {
-  background-color: color-mix(in srgb, var(--c) 11%, transparent);
+  background-color: color-mix(in srgb, var(--c) var(--tint), transparent);
   box-shadow: inset 0 -2px 0 var(--c);
 }
 
 .m.is-active,
 .r.is-active {
-  outline: 2px solid var(--ink);
+  outline: 2px solid var(--focus);
   outline-offset: 1px;
-  background-color: color-mix(in srgb, var(--c) 22%, transparent) !important;
+  background-color: color-mix(in srgb, var(--c) var(--tint-active), transparent) !important;
 }
 
 /* Replacements in Sanitized view */
@@ -663,12 +796,13 @@ body {
 }
 
 .r {
-  background-color: color-mix(in srgb, var(--c) 11%, transparent);
+  background-color: color-mix(in srgb, var(--c) var(--tint), transparent);
   box-shadow: inset 0 -2px 0 var(--c);
 }
 
 /* Kept candidates */
 .k {
+  color: inherit;
   cursor: pointer;
   background: transparent;
 }
@@ -726,7 +860,10 @@ body {
 
 kbd {
   display: inline-block;
-  padding: 1px 5px;
+  min-width: 18px;
+  text-align: center;
+  border-bottom-width: 2px !important;
+  padding: 0 5px;
   font-family: var(--font-doc);
   font-size: 11px;
   border: 1px solid var(--rule-strong);
@@ -739,11 +876,15 @@ kbd {
   display: none !important;
 }
 
+.mobile-only {
+  display: none;
+}
+
 /* Full window drag & drop overlay */
 .drop-overlay {
   position: fixed;
   inset: 0;
-  background: rgba(245, 244, 240, 0.95);
+  background: var(--overlay);
   border: 3px dashed var(--ink);
   display: flex;
   align-items: center;
@@ -765,6 +906,12 @@ kbd {
 }
 
 /* Responsive behavior */
+@media (max-width: 1320px) {
+  .brand-tagline {
+    display: none;
+  }
+}
+
 @media (max-width: 1080px) {
   .privacy-badge,
   .kbd-shortcuts {
@@ -832,4 +979,54 @@ kbd {
     transition-duration: 0.01ms !important;
     scroll-behavior: auto !important;
   }
+}
+
+/* Interaction polish ------------------------------------------------------ */
+html {
+  scrollbar-color: var(--rule-strong) transparent;
+}
+
+.btn,
+.mode-btn,
+.count-btn,
+.btn-kept,
+.theme-btn,
+.tab-btn {
+  transition:
+    background-color 90ms linear,
+    border-color 90ms linear,
+    color 90ms linear;
+}
+
+.btn-secondary:hover:not(:disabled) {
+  border-color: var(--ink-2);
+}
+
+.mode-btn:hover:not([aria-checked='true']) {
+  background: var(--sunk);
+  color: var(--ink);
+}
+
+.count-btn:hover:not(:disabled) {
+  border-color: var(--ink-2);
+  background: var(--sunk);
+}
+
+.btn-kept:hover:not(:disabled) {
+  border-color: var(--ink-2);
+}
+
+.m:hover,
+.r:hover {
+  background-color: color-mix(in srgb, var(--c) var(--tint-active), transparent);
+}
+
+.k.is-active {
+  outline-color: var(--focus) !important;
+}
+
+.theme-swap *,
+.theme-swap *::before,
+.theme-swap *::after {
+  transition: none !important;
 }

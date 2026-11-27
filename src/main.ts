@@ -6,6 +6,7 @@ import { renderPanes, RenderElements } from './render';
 import { activateMatch, activateKept } from './review';
 import { validateAndDecodeFile, deriveOutputFilename, downloadSanitizedFile } from './files';
 import { filterVerbatimNames, initOnDeviceAI } from './ai/on-device';
+import { initThemeSwitch } from './theme';
 
 // Application State Interface
 interface AppState {
@@ -101,6 +102,8 @@ document.addEventListener('DOMContentLoaded', () => {
 
   const modeButtons = Array.from(document.querySelectorAll<HTMLButtonElement>('.mode-btn'));
   const countButtons = Array.from(document.querySelectorAll<HTMLButtonElement>('.count-btn'));
+
+  initThemeSwitch(document.getElementById('theme-switch') as HTMLElement);
 
   // Initialize focus on empty load sample
   btnEmptyLoadSample.focus();

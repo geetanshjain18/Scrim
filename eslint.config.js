@@ -50,6 +50,14 @@ export default tseslint.config(
     },
   },
   {
+    // Classic browser script served as-is from public/ (runs before the module bundle)
+    files: ['public/**/*.js'],
+    languageOptions: {
+      sourceType: 'script',
+      globals: { window: 'readonly', document: 'readonly' },
+    },
+  },
+  {
     ignores: ['dist/**', 'node_modules/**', '.firebase/**', 'coverage/**'],
   },
 );
