@@ -1,6 +1,6 @@
 export type ThemeChoice = 'system' | 'light' | 'dark';
 
-const STORAGE_KEY = 'bys-theme';
+const STORAGE_KEY = 'scrim-theme';
 const CHOICES: ThemeChoice[] = ['system', 'light', 'dark'];
 
 export function readStoredTheme(): ThemeChoice {

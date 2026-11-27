@@ -1,15 +1,17 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32" width="32" height="32">
   <style>
-    .bg { fill: #f4f3ee; }
-    .ink { fill: #1b1b19; }
+    .bg { fill: #f8f2e5; }
+    .ink { fill: #1e2433; }
+    .bar { fill: #b83a26; }
     @media (prefers-color-scheme: dark) {
-      .bg { fill: #1a1a18; }
-      .ink { fill: #ecebe5; }
+      .bg { fill: #141a26; }
+      .ink { fill: #ede6d6; }
+      .bar { fill: #f0775d; }
     }
   </style>
-  <rect class="bg" width="32" height="32" rx="4"/>
-  <rect class="ink" x="6" y="8" width="20" height="2" opacity="0.4"/>
-  <rect class="ink" x="6" y="13" width="13" height="6"/>
-  <rect class="ink" x="21" y="15" width="5" height="2" opacity="0.4"/>
-  <rect class="ink" x="6" y="22" width="14" height="2" opacity="0.4"/>
+  <rect class="bg" width="32" height="32" rx="5"/>
+  <rect class="ink" x="5" y="7" width="22" height="2.5" opacity="0.4"/>
+  <rect class="bar" x="5" y="13" width="14" height="6"/>
+  <rect class="ink" x="21" y="15" width="6" height="2.5" opacity="0.4"/>
+  <rect class="ink" x="5" y="22.5" width="15" height="2.5" opacity="0.4"/>
 </svg>

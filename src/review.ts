@@ -8,6 +8,17 @@ import {
   replacementFor,
 } from './engine/redact';
 
+type ActivationListener = (
+  source: HTMLElement | undefined,
+  output: HTMLElement | undefined,
+) => void;
+let activationListener: ActivationListener | null = null;
+
+/** Lets the link line follow whichever pair is active, without every caller knowing about it. */
+export function onActivation(listener: ActivationListener): void {
+  activationListener = listener;
+}
+
 export interface ReviewState {
   activeMatchIndex: number | null;
   activeKeptIndex: number | null;
@@ -73,6 +84,7 @@ export function activateMatch(
       count === 0
         ? 'No identifiers found.'
         : `${count} replaced · ${MODE_LABEL[mode]}. Select a highlight to see its replacement.`;
+    activationListener?.(undefined, undefined);
     return;
   }
 
@@ -104,6 +116,7 @@ export function activateMatch(
   }
 
   statusElement.textContent = formatMatchStatus(analysis, index, mode);
+  activationListener?.(sMark, rSpan);
 }
 
 /**
@@ -119,6 +132,7 @@ export function activateKept(
   elements.sanitizedSpans.forEach((s) => s.classList.remove('is-active'));
   elements.keptMarks.forEach((k) => k.classList.remove('is-active'));
 
+  activationListener?.(undefined, undefined);
   if (kIndex === null || kIndex < 0 || kIndex >= analysis.kept.length) return;
 
   const keptCand = analysis.kept[kIndex];

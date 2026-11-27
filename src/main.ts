@@ -3,7 +3,8 @@ import { ALL_SAMPLES } from './corpus';
 import { AnalysisResult, analyze, EntityType } from './engine/detect';
 import { MODE_LABEL, RedactionMode, TYPE_LABEL, buildSegments, sanitize } from './engine/redact';
 import { renderPanes, RenderElements } from './render';
-import { activateMatch, activateKept } from './review';
+import { activateMatch, activateKept, onActivation } from './review';
+import { LinkLine, pressStamp, revealReplacements, setLedgerShares } from './motion';
 import { validateAndDecodeFile, deriveOutputFilename, downloadSanitizedFile } from './files';
 import { filterVerbatimNames, initOnDeviceAI } from './ai/on-device';
 import { initThemeSwitch } from './theme';
@@ -62,6 +63,15 @@ let debounceTimer: ReturnType<typeof setTimeout> | null = null;
 
 let currentCorpusIndex = 0;
 
+// Set when the next render should replay the redaction wipe (load, mode switch, review).
+let revealNext = false;
+
+const MODE_HINT: Record<RedactionMode, string> = {
+  full: 'Every match becomes [REDACTED].',
+  partial: 'Keeps just enough to verify, such as the last four digits.',
+  pseudonym: 'Recurring values keep the same alias.',
+};
+
 document.addEventListener('DOMContentLoaded', () => {
   const appContainer = document.getElementById('app') as HTMLElement;
   const sourceInput = document.getElementById('source-input') as HTMLTextAreaElement;
@@ -104,6 +114,22 @@ document.addEventListener('DOMContentLoaded', () => {
   const countButtons = Array.from(document.querySelectorAll<HTMLButtonElement>('.count-btn'));
 
   initThemeSwitch(document.getElementById('theme-switch') as HTMLElement);
+
+  const modeHint = document.getElementById('mode-hint') as HTMLElement;
+  const stampEl = document.getElementById('stamp') as HTMLElement;
+  const workspace = document.getElementById('main-content') as HTMLElement;
+  const linkLine = new LinkLine(workspace, {
+    layer: document.getElementById('link-layer') as unknown as SVGSVGElement,
+    path: document.getElementById('link-path') as unknown as SVGPathElement,
+    start: document.getElementById('link-start') as unknown as SVGCircleElement,
+    end: document.getElementById('link-end') as unknown as SVGCircleElement,
+    sourcePane: document.getElementById('pane-original') as HTMLElement,
+    outputPane: document.getElementById('pane-sanitized') as HTMLElement,
+  });
+  onActivation((source, output) => {
+    if (source && output) linkLine.connect(source, output);
+    else linkLine.clear();
+  });
 
   // Initialize focus on empty load sample
   btnEmptyLoadSample.focus();
@@ -160,6 +186,8 @@ document.addEventListener('DOMContentLoaded', () => {
   function setMode(newMode: RedactionMode): void {
     state.mode = newMode;
     sanitizedModeLabel.textContent = MODE_LABEL[newMode];
+    modeHint.textContent = MODE_HINT[newMode];
+    revealNext = true;
 
     modeButtons.forEach((btn) => {
       const isCurrent = btn.dataset.mode === newMode;
@@ -264,6 +292,7 @@ document.addEventListener('DOMContentLoaded', () => {
     });
 
     totalReplaced.textContent = `${totalCount} replaced`;
+    setLedgerShares(countButtons, counts);
     const keptCount = state.analysis.kept.length;
     totalKept.textContent = String(keptCount);
     btnToggleKept.disabled = keptCount === 0;
@@ -304,6 +333,14 @@ document.addEventListener('DOMContentLoaded', () => {
         activateKept(kIdx, state.analysis!, renderElements, statusLive);
       });
     });
+
+    if (revealNext && !state.isEditing) {
+      revealNext = false;
+      // After any follow-up render in this tick, so the wipe plays on the final DOM
+      requestAnimationFrame(() =>
+        revealReplacements(sanitizedOutput, renderElements.sanitizedSpans),
+      );
+    }
 
     // The sanitized pane is live whenever there is text, including while editing
     const hasText = state.rawText.length > 0;
@@ -394,12 +431,14 @@ document.addEventListener('DOMContentLoaded', () => {
     sourceInput.hidden = false;
     sourceHighlighted.hidden = true;
     btnEditToggle.textContent = 'Review';
+    linkLine.clear();
     sourceInput.focus();
     setStatus('Editing. The sanitized output updates as you type.');
   }
 
   function exitEditMode(): void {
     if (sourceInput.value.length === 0) return;
+    revealNext = true;
     state.rawText = sourceInput.value;
     runAnalysis(state.rawText, () => {
       enterReviewMode();
@@ -450,6 +489,7 @@ document.addEventListener('DOMContentLoaded', () => {
     state.activeKeptIndex = null;
     docFilename.textContent = name;
     sourceInput.value = text;
+    revealNext = true;
 
     runAnalysis(text, () => {
       enterReviewMode();
@@ -550,6 +590,7 @@ document.addEventListener('DOMContentLoaded', () => {
     const filename = deriveOutputFilename(state.sourceName);
     downloadSanitizedFile(sanitizedContent, filename, state.hasBom, state.isCsv);
     setStatus(`Saved ${filename}`);
+    pressStamp(stampEl);
   });
 
   // Drag and drop onto window

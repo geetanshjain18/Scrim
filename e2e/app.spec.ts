@@ -2,7 +2,7 @@ import { test, expect } from '@playwright/test';
 import AxeBuilder from '@axe-core/playwright';
 import { resolve } from 'node:path';
 
-test.describe('Before You Share — E2E Test Suite', () => {
+test.describe('Scrim — E2E Test Suite', () => {
   test.beforeEach(async ({ page }) => {
     await page.goto('/');
   });
@@ -274,6 +274,7 @@ test.describe('Before You Share — E2E Test Suite', () => {
 
     await page.click('#btn-empty-load-sample');
 
+    await expect(page.locator('#tab-original')).toBeVisible();
     // On mobile, loading switches to Original tab
     await expect(page.locator('#tab-original')).toHaveClass(/is-active/);
 

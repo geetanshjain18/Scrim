@@ -1,28 +1,29 @@
-# Before You Share
+# Scrim
 
-> **See what will be removed before you share.**  
+> **See what's hidden before you share.**  
 > A zero-backend, browser-only document privacy workspace for redacting sensitive customer and infrastructure identifiers before pasting escalation threads or logs into ticketing systems and vendor channels.
 
 ---
 
 ## Overview
 
-Support engineers and operational leads paste customer escalation threads, server logs, and diagnostic exports into shared vendor tools, ticketing systems, and generative AI interfaces every day. "Before You Share" enables instant, deterministic redaction of sensitive identifiers with linked side-by-side inspection—running entirely within the local browser tab.
+Support engineers and operational leads paste customer escalation threads, server logs, and diagnostic exports into shared vendor tools, ticketing systems, and generative AI interfaces every day. "Scrim" enables instant, deterministic redaction of sensitive identifiers with linked side-by-side inspection—running entirely within the local browser tab.
 
 ```
-┌────────────────────────────────────────────────────────────────────────────────────────────────────────┐
-│ ▬ Before You Share    Load sample   Another sample   Open file…   Clear   ○ Runs locally. Network blocked. │
-├────────────────────────────────────────────────────────────────────────────────────────────────────────┤
-│ [Full mask | Partial | Pseudonym]  ▬Email 4  ▬Phone 3  ▬IP 5  ▬PAN 1  ▬Aadhaar 2  ▬Card 3  18 replaced │
-├────────────────────────────────────────────────────┬───────────────────────────────────────────────────┤
-│ ORIGINAL  ticket-48213.txt                  [Edit] │ SANITIZED  Pseudonym                   [Download] │
-│                                                    │                                                   │
-│ From: Riya Kapoor <riya.kapoor@northwind.example>  │ From: Riya Kapoor <EMAIL_01>                      │
-│ Card used was 4111 1111 1111 1111.                 │ Card used was CARD_01.                            │
-│ Please call me on +91 98200 41736 after 6 PM...   │ Please call me on PHONE_01 after 6 PM...          │
-├────────────────────────────────────────────────────┴───────────────────────────────────────────────────┤
-│ Card · Visa · 1 of 3 · match 7 of 18 → CARD_01          J K next, previous   Esc clear   E edit        │
-└────────────────────────────────────────────────────────────────────────────────────────────────────────┘
+┌──────────────────────────────────────────────────────────────────────────────────────────┐
+│ ▬ Scrim                       Load sample  Another sample  Open file…  Clear   ● [◐ ☼ ☾] │
+│   See what's hidden before you share.                                                     │
+├───────────────────┬──────────────────────────────────┬───┬───────────────────────────────┤
+│ MODE              │ 01 Original  ticket-48213.txt    │   │ 02 Sanitized  Pseudonym  [⬇]  │
+│ [Full|Partial|Pse]│                                  │   │                               │
+│ DETECTIONS        │ From: <riya.kapoor@northwind…> ──●───●── From: <EMAIL_01>           │
+│ ■ Email      4 ▬▬ │ Card used was 4111 1111 1111 1111│   │ Card used was CARD_01         │
+│ ■ Phone      3 ▬  │                                  │   │                               │
+│ 18 replaced  Kept │                                  │   │                               │
+│ ON-DEVICE CHECK   │                                  │   │                               │
+├───────────────────┴──────────────────────────────────┴───┴───────────────────────────────┤
+│ Email · 1 of 4 · match 1 of 18 → EMAIL_01                       J K next, previous  Esc  │
+└──────────────────────────────────────────────────────────────────────────────────────────┘
 ```
 
 ---

@@ -2,7 +2,7 @@
 // Kept as a separate file because the CSP forbids inline scripts.
 (function () {
   try {
-    var choice = window.localStorage.getItem('bys-theme');
+    var choice = window.localStorage.getItem('scrim-theme');
     if (choice === 'light' || choice === 'dark') {
       document.documentElement.setAttribute('data-theme', choice);
     }

@@ -2,7 +2,7 @@
 
 ## Threat Model: Shared-Text Leakage
 
-"Before You Share" protects users against inadvertent data leakage when pasting sensitive escalation threads, support tickets, and logs into third-party ticketing platforms, shared channels, or generative AI chat interfaces.
+"Scrim" protects users against inadvertent data leakage when pasting sensitive escalation threads, support tickets, and logs into third-party ticketing platforms, shared channels, or generative AI chat interfaces.
 
 ### Core Architecture & Privacy Invariant
 
@@ -12,7 +12,7 @@
   `default-src 'none'; script-src 'self'; style-src 'self'; font-src 'self'; img-src 'self'; worker-src 'self'; connect-src 'none'; form-action 'none'; base-uri 'none'; frame-ancestors 'none';`
   Enforcing `connect-src 'none'` guarantees that browser APIs such as `fetch()`, `XMLHttpRequest`, `WebSocket`, `EventSource`, and `navigator.sendBeacon()` cannot initiate outbound network requests from the origin.
 
-## What "Before You Share" Detects
+## What "Scrim" Detects
 
 - **Email Addresses**: Validated RFC 5322 style local@domain.tld with domain TLD length checks.
 - **Phone Numbers**:
