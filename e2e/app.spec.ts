@@ -20,7 +20,9 @@ test.describe('Before You Share — E2E Test Suite', () => {
     await expect(page.locator('#cnt-card')).toHaveText('3');
   });
 
-  test('2. Switching modes changes output without modifying input, preserving active match', async ({ page }) => {
+  test('2. Switching modes changes output without modifying input, preserving active match', async ({
+    page,
+  }) => {
     await page.click('#btn-empty-load-sample');
 
     // Click first match
@@ -29,13 +31,13 @@ test.describe('Before You Share — E2E Test Suite', () => {
 
     // Switch to Full mask
     await page.click('.mode-btn[data-mode="full"]');
-    await expect(page.locator('#sanitized-mode-label')).toHaveText('Full');
+    await expect(page.locator('#sanitized-mode-label')).toHaveText('Full mask');
     await expect(page.locator('.sanitized-view')).toContainText('[REDACTED]');
     await expect(page.locator('.source-view .m[data-i="0"]')).toHaveClass(/is-active/);
 
     // Switch to Partial
     await page.click('.mode-btn[data-mode="partial"]');
-    await expect(page.locator('#sanitized-mode-label')).toHaveText('Partial');
+    await expect(page.locator('#sanitized-mode-label')).toHaveText('Partial mask');
     await expect(page.locator('.sanitized-view')).toContainText('r*****@northwind.example');
     await expect(page.locator('.source-view .m[data-i="0"]')).toHaveClass(/is-active/);
 
@@ -46,7 +48,42 @@ test.describe('Before You Share — E2E Test Suite', () => {
     await expect(page.locator('.source-view .m[data-i="0"]')).toHaveClass(/is-active/);
   });
 
-  test('3. Linked review: click match 7 in source focuses output counterpart across all modes', async ({ page }) => {
+  test('2b. Typing from scratch shows live sanitized output and enables Download', async ({
+    page,
+  }) => {
+    await expect(page.locator('#btn-edit-toggle')).toBeDisabled();
+    await page.click('#source-input');
+    await page.keyboard.type('Mail riya@x.example or call 9820041736');
+
+    await expect(page.locator('#empty-state')).toBeHidden();
+    await expect(page.locator('.sanitized-view')).toContainText('Mail EMAIL_01 or call PHONE_01');
+    await expect(page.locator('#btn-download')).toBeEnabled();
+    await expect(page.locator('#btn-edit-toggle')).toHaveText('Review');
+    await expect(page.locator('#source-input')).toBeFocused();
+  });
+
+  test('2c. Arrow keys on the mode control change only the mode', async ({ page }) => {
+    await page.click('#btn-empty-load-sample');
+    await page.focus('.mode-btn[data-mode="pseudonym"]');
+    await page.keyboard.press('ArrowLeft');
+
+    await expect(page.locator('.mode-btn[data-mode="partial"]')).toHaveAttribute(
+      'aria-checked',
+      'true',
+    );
+    await expect(page.locator('.mode-btn[data-mode="partial"]')).toBeFocused();
+    await expect(page.locator('.source-view .m.is-active')).toHaveCount(0);
+  });
+
+  test('2d. Status line uses proper type labels', async ({ page }) => {
+    await page.click('#btn-empty-load-sample');
+    await page.click('.source-view .m.t-ip >> nth=0');
+    await expect(page.locator('#status-live')).toContainText('IP · IPv4 · 1 of 5');
+  });
+
+  test('3. Linked review: click match 7 in source focuses output counterpart across all modes', async ({
+    page,
+  }) => {
     await page.click('#btn-empty-load-sample');
 
     const modes = ['pseudonym', 'partial', 'full'];
@@ -98,7 +135,9 @@ test.describe('Before You Share — E2E Test Suite', () => {
     await expect(page.locator('#btn-edit-toggle')).toHaveText('Edit');
   });
 
-  test('5. Upload clinic-export.csv, download and verify filename and contents', async ({ page }) => {
+  test('5. Upload clinic-export.csv, download and verify filename and contents', async ({
+    page,
+  }) => {
     const csvPath = resolve(process.cwd(), 'samples/clinic-export.csv');
     const fileChooserPromise = page.waitForEvent('filechooser');
     await page.click('#btn-open-file');
@@ -132,7 +171,9 @@ test.describe('Before You Share — E2E Test Suite', () => {
     );
   });
 
-  test('7. Empty input: Download disabled. Zero matches: shows zero-match notice', async ({ page }) => {
+  test('7. Empty input: Download disabled. Zero matches: shows zero-match notice', async ({
+    page,
+  }) => {
     await expect(page.locator('#btn-download')).toBeDisabled();
 
     // Type text with zero identifiers
@@ -146,7 +187,9 @@ test.describe('Before You Share — E2E Test Suite', () => {
     await expect(page.locator('#btn-download')).toBeEnabled();
   });
 
-  test('8. XSS Injection safety: <img src=x onerror=alert(1)> renders as text, no alert', async ({ page }) => {
+  test('8. XSS Injection safety: <img src=x onerror=alert(1)> renders as text, no alert', async ({
+    page,
+  }) => {
     let dialogTriggered = false;
     page.on('dialog', () => {
       dialogTriggered = true;
@@ -185,7 +228,9 @@ test.describe('Before You Share — E2E Test Suite', () => {
     expect(requests.length).toBe(0);
   });
 
-  test('10. Accessibility: axe scans empty, populated and error states with 0 serious/critical violations', async ({ page }) => {
+  test('10. Accessibility: axe scans empty, populated and error states with 0 serious/critical violations', async ({
+    page,
+  }) => {
     // Empty state scan
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
     const emptyResults = await new AxeBuilder({ page: page as any }).analyze();
@@ -221,7 +266,9 @@ test.describe('Before You Share — E2E Test Suite', () => {
     expect(errorViolations).toEqual([]);
   });
 
-  test('11. Mobile viewport at 375px: tabs switch correctly, [Show in sanitized] focuses replacement', async ({ page }) => {
+  test('11. Mobile viewport at 375px: tabs switch correctly, [Show in sanitized] focuses replacement', async ({
+    page,
+  }) => {
     await page.setViewportSize({ width: 375, height: 667 });
     await page.goto('/');
 

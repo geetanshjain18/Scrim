@@ -2,6 +2,22 @@ import { AnalysisResult, EntityType, MatchCandidate, KeptCandidate } from './det
 
 export type RedactionMode = 'full' | 'partial' | 'pseudonym';
 
+export const MODE_LABEL: Record<RedactionMode, string> = {
+  full: 'Full mask',
+  partial: 'Partial mask',
+  pseudonym: 'Pseudonym',
+};
+
+export const TYPE_LABEL: Record<EntityType, string> = {
+  email: 'Email',
+  phone: 'Phone',
+  ip: 'IP',
+  pan: 'PAN',
+  aadhaar: 'Aadhaar',
+  card: 'Card',
+  name: 'Name',
+};
+
 export interface TextSegment {
   type: 'text';
   text: string;

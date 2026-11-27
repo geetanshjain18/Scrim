@@ -9,7 +9,9 @@ describe('Redaction and Segments', () => {
   it('produces exact Full mask string', () => {
     const analysis = analyze(sampleInput);
     const result = sanitize(analysis, 'full');
-    expect(result).toBe('a [REDACTED] b [REDACTED] c [REDACTED] d [REDACTED] e [REDACTED] f [REDACTED]');
+    expect(result).toBe(
+      'a [REDACTED] b [REDACTED] c [REDACTED] d [REDACTED] e [REDACTED] f [REDACTED]',
+    );
   });
 
   it('produces exact Partial mask string', () => {
@@ -23,9 +25,7 @@ describe('Redaction and Segments', () => {
   it('produces exact Pseudonym string', () => {
     const analysis = analyze(sampleInput);
     const result = sanitize(analysis, 'pseudonym');
-    expect(result).toBe(
-      'a EMAIL_01 b PHONE_01 c IP_01 d PAN_01 e AADHAAR_01 f CARD_01',
-    );
+    expect(result).toBe('a EMAIL_01 b PHONE_01 c IP_01 d PAN_01 e AADHAAR_01 f CARD_01');
   });
 
   it('widens padding to 3 digits when more than 99 distinct entities exist', () => {

@@ -2,6 +2,14 @@ import { describe, it, expect } from 'vitest';
 import { filterVerbatimNames, chunkText } from '../src/ai/on-device';
 
 describe('On-device AI Name Extraction and Safety Guards', () => {
+  it('re-finds accepted names at their new positions after the text is edited', () => {
+    const before = filterVerbatimNames(['Riya Kapoor'], 'Hi Riya Kapoor');
+    const after = filterVerbatimNames(['Riya Kapoor'], 'Hello again, Riya Kapoor');
+    expect(before[0].start).toBe(3);
+    expect(after[0].start).toBe(13);
+    expect(after[0].raw).toBe('Riya Kapoor');
+  });
+
   it('keeps only verbatim names and discards hallucinations', () => {
     const text = 'Customer Riya Kapoor reported issue to Dev Malhotra yesterday.';
     // Model returned 2 real names and 1 hallucinated name

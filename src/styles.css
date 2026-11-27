@@ -280,13 +280,27 @@ body {
   display: inline-block;
 }
 
-.swatch-email { background-color: var(--c-email); }
-.swatch-phone { background-color: var(--c-phone); }
-.swatch-ip { background-color: var(--c-ip); }
-.swatch-pan { background-color: var(--c-pan); }
-.swatch-aadhaar { background-color: var(--c-aadhaar); }
-.swatch-card { background-color: var(--c-card); }
-.swatch-name { background-color: var(--c-name); }
+.swatch-email {
+  background-color: var(--c-email);
+}
+.swatch-phone {
+  background-color: var(--c-phone);
+}
+.swatch-ip {
+  background-color: var(--c-ip);
+}
+.swatch-pan {
+  background-color: var(--c-pan);
+}
+.swatch-aadhaar {
+  background-color: var(--c-aadhaar);
+}
+.swatch-card {
+  background-color: var(--c-card);
+}
+.swatch-name {
+  background-color: var(--c-name);
+}
 
 .count-num {
   font-weight: 600;
@@ -577,13 +591,27 @@ body {
   text-decoration: none;
 }
 
-.m.t-email { --c: var(--c-email); }
-.m.t-phone { --c: var(--c-phone); }
-.m.t-ip { --c: var(--c-ip); }
-.m.t-pan { --c: var(--c-pan); }
-.m.t-aadhaar { --c: var(--c-aadhaar); }
-.m.t-card { --c: var(--c-card); }
-.m.t-name { --c: var(--c-name); }
+.m.t-email {
+  --c: var(--c-email);
+}
+.m.t-phone {
+  --c: var(--c-phone);
+}
+.m.t-ip {
+  --c: var(--c-ip);
+}
+.m.t-pan {
+  --c: var(--c-pan);
+}
+.m.t-aadhaar {
+  --c: var(--c-aadhaar);
+}
+.m.t-card {
+  --c: var(--c-card);
+}
+.m.t-name {
+  --c: var(--c-name);
+}
 
 .m {
   background-color: color-mix(in srgb, var(--c) 11%, transparent);
@@ -605,13 +633,34 @@ body {
   font-weight: 600;
 }
 
-.r.t-email { --c: var(--c-email); color: var(--c-email); }
-.r.t-phone { --c: var(--c-phone); color: var(--c-phone); }
-.r.t-ip { --c: var(--c-ip); color: var(--c-ip); }
-.r.t-pan { --c: var(--c-pan); color: var(--c-pan); }
-.r.t-aadhaar { --c: var(--c-aadhaar); color: var(--c-aadhaar); }
-.r.t-card { --c: var(--c-card); color: var(--c-card); }
-.r.t-name { --c: var(--c-name); color: var(--c-name); }
+.r.t-email {
+  --c: var(--c-email);
+  color: var(--c-email);
+}
+.r.t-phone {
+  --c: var(--c-phone);
+  color: var(--c-phone);
+}
+.r.t-ip {
+  --c: var(--c-ip);
+  color: var(--c-ip);
+}
+.r.t-pan {
+  --c: var(--c-pan);
+  color: var(--c-pan);
+}
+.r.t-aadhaar {
+  --c: var(--c-aadhaar);
+  color: var(--c-aadhaar);
+}
+.r.t-card {
+  --c: var(--c-card);
+  color: var(--c-card);
+}
+.r.t-name {
+  --c: var(--c-name);
+  color: var(--c-name);
+}
 
 .r {
   background-color: color-mix(in srgb, var(--c) 11%, transparent);

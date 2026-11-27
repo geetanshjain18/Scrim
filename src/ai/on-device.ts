@@ -34,10 +34,7 @@ declare global {
  * Validates and extracts verbatim name occurrences from text chunks.
  * Rejects hallucinations and strings that do not appear verbatim.
  */
-export function filterVerbatimNames(
-  rawNames: string[],
-  text: string,
-): Candidate[] {
+export function filterVerbatimNames(rawNames: string[], text: string): Candidate[] {
   const candidates: Candidate[] = [];
   const seenSpans = new Set<string>();
 
@@ -101,7 +98,9 @@ export function chunkText(text: string, maxChunkSize = 4000): string[] {
 export function initOnDeviceAI(callbacks: SecondLookCallbacks): SecondLookController {
   const btnSecondLook = document.getElementById('btn-second-look') as HTMLButtonElement | null;
   const suggestionsBar = document.getElementById('ai-suggestions-bar') as HTMLElement | null;
-  const suggestionsSummary = document.getElementById('ai-suggestions-summary') as HTMLElement | null;
+  const suggestionsSummary = document.getElementById(
+    'ai-suggestions-summary',
+  ) as HTMLElement | null;
   const btnAddAll = document.getElementById('btn-ai-add-all') as HTMLButtonElement | null;
   const btnDismiss = document.getElementById('btn-ai-dismiss') as HTMLButtonElement | null;
   const btnCountName = document.getElementById('btn-count-name') as HTMLButtonElement | null;

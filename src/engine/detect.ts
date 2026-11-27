@@ -43,9 +43,11 @@ const PRIORITY_MAP: Record<EntityType, number> = {
 // 1. Email detector
 export function detectEmails(text: string): Candidate[] {
   const candidates: Candidate[] = [];
-  // Local parts can contain standard characters, domain must have 2-24 letter TLD
+  // The local part is limited to characters seen in real addresses. RFC 5322 also
+  // allows = ' / etc., but in logs those belong to the surrounding text
+  // (user=a@b.example), and swallowing them would change the alias key.
   const emailRegex =
-    /[a-zA-Z0-9.!#$%&'*+/=?^_`{|}~-]+@[a-zA-Z0-9](?:[a-zA-Z0-9-]{0,61}[a-zA-Z0-9])?(?:\.[a-zA-Z0-9](?:[a-zA-Z0-9-]{0,61}[a-zA-Z0-9])?)*\.[a-zA-Z]{2,24}/g;
+    /(?<![a-zA-Z0-9._%+-])[a-zA-Z0-9][a-zA-Z0-9._%+-]{0,63}@[a-zA-Z0-9](?:[a-zA-Z0-9-]{0,61}[a-zA-Z0-9])?(?:\.[a-zA-Z0-9](?:[a-zA-Z0-9-]{0,61}[a-zA-Z0-9])?)*\.[a-zA-Z]{2,24}/g;
 
   let m: RegExpExecArray | null;
   while ((m = emailRegex.exec(text)) !== null) {
@@ -89,8 +91,7 @@ export function detectCards(text: string): Candidate[] {
   const candidates: Candidate[] = [];
   // Word boundaries; single space or single hyphen separator allowed consistently
   // Formats: 13-19 contiguous digits, 4-4-4-4(-1..3), 4-6-5 (Amex), 4-6-4 (Diners), 4-4-4-1..3
-  const cardRegex =
-    /\b(?:\d{13,19}|\d{4}([ -])\d{4}\1\d{4}\1\d{1,7}|\d{4}([ -])\d{6}\2\d{4,5})\b/g;
+  const cardRegex = /\b(?:\d{13,19}|\d{4}([ -])\d{4}\1\d{4}\1\d{1,7}|\d{4}([ -])\d{6}\2\d{4,5})\b/g;
 
   let m: RegExpExecArray | null;
   while ((m = cardRegex.exec(text)) !== null) {
@@ -112,7 +113,8 @@ export function detectCards(text: string): Candidate[] {
         raw,
         key: cleanDigits,
         valid: false,
-        reason: 'Looked like a card number, but it failed the Luhn check, so it was left unchanged.',
+        reason:
+          'Looked like a card number, but it failed the Luhn check, so it was left unchanged.',
       });
       continue;
     }
@@ -300,7 +302,8 @@ export function detectIPs(text: string): Candidate[] {
 
   // IPv4: four octets 0-255, no leading zeros
   // Guarded by not preceded by letter, digit, or ., not followed by letter, digit, or .digit
-  const ipv4Regex = /(?<![a-zA-Z0-9.])(\d{1,3}\.\d{1,3}\.\d{1,3}\.\d{1,3})(?![a-zA-Z0-9]|(?:\.\d))/g;
+  const ipv4Regex =
+    /(?<![a-zA-Z0-9.])(\d{1,3}\.\d{1,3}\.\d{1,3}\.\d{1,3})(?![a-zA-Z0-9]|(?:\.\d))/g;
 
   let m: RegExpExecArray | null;
   while ((m = ipv4Regex.exec(text)) !== null) {
@@ -344,9 +347,9 @@ export function detectIPs(text: string): Candidate[] {
     const colons = (raw.match(/:/g) || []).length;
     if (colons < 2) continue;
 
-    // Must have at least 2 hex digits
+    // At least 4 hex digits: keeps fe80::1 and 2001:db8::1, drops scope operators like a::b
     const hexCount = (raw.match(/[0-9a-fA-F]/g) || []).length;
-    if (hexCount < 2) continue;
+    if (hexCount < 4) continue;
 
     // Reject MAC addresses (e.g. 00:1A:2B:3C:4D:5E has single colons between 2 hex digits)
     if (/^([0-9a-fA-F]{2}:){5}[0-9a-fA-F]{2}$/.test(raw)) continue;

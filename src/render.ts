@@ -1,4 +1,4 @@
-import { Segment } from './engine/redact';
+import { Segment, TYPE_LABEL } from './engine/redact';
 
 export interface RenderElements {
   sourceMarks: HTMLElement[];
@@ -38,7 +38,7 @@ export function renderPanes(
       const match = seg.match;
       const index = seg.index;
       const type = match.type;
-      const capitalType = type.charAt(0).toUpperCase() + type.slice(1);
+      const capitalType = TYPE_LABEL[type];
 
       // Source mark
       const mark = document.createElement('mark');

@@ -10,11 +10,13 @@ export default tseslint.config(
         'error',
         {
           property: 'innerHTML',
-          message: 'Direct assignment to innerHTML is forbidden for security. Use DOM nodes and textContent.',
+          message:
+            'Direct assignment to innerHTML is forbidden for security. Use DOM nodes and textContent.',
         },
         {
           property: 'outerHTML',
-          message: 'Direct assignment to outerHTML is forbidden for security. Use DOM nodes and textContent.',
+          message:
+            'Direct assignment to outerHTML is forbidden for security. Use DOM nodes and textContent.',
         },
       ],
       'no-restricted-syntax': [
@@ -39,7 +41,8 @@ export default tseslint.config(
           paths: [
             {
               name: '@google/genai',
-              message: 'Google GenAI SDK is for dev-time corpus generation only and must never be imported in src/.',
+              message:
+                'Google GenAI SDK is for dev-time corpus generation only and must never be imported in src/.',
             },
           ],
         },

@@ -1,15 +1,11 @@
 import { SAMPLE_NAME, SAMPLE_TEXT } from './sample';
 import { ALL_SAMPLES } from './corpus';
-import { AnalysisResult, analyze, Candidate, EntityType } from './engine/detect';
-import { RedactionMode, buildSegments, sanitize } from './engine/redact';
+import { AnalysisResult, analyze, EntityType } from './engine/detect';
+import { MODE_LABEL, RedactionMode, TYPE_LABEL, buildSegments, sanitize } from './engine/redact';
 import { renderPanes, RenderElements } from './render';
 import { activateMatch, activateKept } from './review';
-import {
-  validateAndDecodeFile,
-  deriveOutputFilename,
-  downloadSanitizedFile,
-} from './files';
-import { initOnDeviceAI } from './ai/on-device';
+import { validateAndDecodeFile, deriveOutputFilename, downloadSanitizedFile } from './files';
+import { filterVerbatimNames, initOnDeviceAI } from './ai/on-device';
 
 // Application State Interface
 interface AppState {
@@ -23,7 +19,8 @@ interface AppState {
   activeKeptIndex: number | null;
   isKeptShown: boolean;
   analysis: AnalysisResult | null;
-  aiCandidates: Candidate[];
+  /** Names the reviewer accepted from Second look. Re-found on every analysis so edits never leave stale offsets. */
+  aiNames: string[];
   activeMobileTab: 'original' | 'sanitized';
 }
 
@@ -38,7 +35,7 @@ const state: AppState = {
   activeKeptIndex: null,
   isKeptShown: false,
   analysis: null,
-  aiCandidates: [],
+  aiNames: [],
   activeMobileTab: 'sanitized',
 };
 
@@ -62,16 +59,7 @@ let renderElements: RenderElements = {
 // Debounce timer for editing
 let debounceTimer: ReturnType<typeof setTimeout> | null = null;
 
-// Corpus cycling (sample index)
 let currentCorpusIndex = 0;
-// We will import corpus list or load dynamically
-const corpusDocs: { name: string; text: string }[] = [
-  { name: SAMPLE_NAME, text: SAMPLE_TEXT },
-];
-
-export function registerCorpusDoc(name: string, text: string): void {
-  corpusDocs.push({ name, text });
-}
 
 document.addEventListener('DOMContentLoaded', () => {
   const appContainer = document.getElementById('app') as HTMLElement;
@@ -107,7 +95,9 @@ document.addEventListener('DOMContentLoaded', () => {
   const tabSanitized = document.getElementById('tab-sanitized') as HTMLButtonElement;
   const paneOriginal = document.getElementById('pane-original') as HTMLElement;
   const paneSanitized = document.getElementById('pane-sanitized') as HTMLElement;
-  const btnMobileShowSanitized = document.getElementById('btn-mobile-show-sanitized') as HTMLButtonElement;
+  const btnMobileShowSanitized = document.getElementById(
+    'btn-mobile-show-sanitized',
+  ) as HTMLButtonElement;
 
   const modeButtons = Array.from(document.querySelectorAll<HTMLButtonElement>('.mode-btn'));
   const countButtons = Array.from(document.querySelectorAll<HTMLButtonElement>('.count-btn'));
@@ -166,7 +156,7 @@ document.addEventListener('DOMContentLoaded', () => {
   // Mode radio group navigation
   function setMode(newMode: RedactionMode): void {
     state.mode = newMode;
-    sanitizedModeLabel.textContent = newMode.charAt(0).toUpperCase() + newMode.slice(1);
+    sanitizedModeLabel.textContent = MODE_LABEL[newMode];
 
     modeButtons.forEach((btn) => {
       const isCurrent = btn.dataset.mode === newMode;
@@ -234,7 +224,14 @@ document.addEventListener('DOMContentLoaded', () => {
     } else {
       state.activeKeptIndex = null;
       if (state.analysis) {
-        activateMatch(state.activeMatchIndex, state.analysis, state.mode, renderElements, 'none', statusLive);
+        activateMatch(
+          state.activeMatchIndex,
+          state.analysis,
+          state.mode,
+          renderElements,
+          'none',
+          statusLive,
+        );
       }
     }
   });
@@ -256,7 +253,10 @@ document.addEventListener('DOMContentLoaded', () => {
       if (numEl) numEl.textContent = String(count);
       if (btnEl) {
         btnEl.disabled = count === 0;
-        btnEl.setAttribute('aria-label', `${t.charAt(0).toUpperCase() + t.slice(1)}: ${count} matches`);
+        btnEl.setAttribute(
+          'aria-label',
+          `${TYPE_LABEL[t]}: ${count} ${count === 1 ? 'match' : 'matches'}`,
+        );
       }
     });
 
@@ -302,6 +302,12 @@ document.addEventListener('DOMContentLoaded', () => {
       });
     });
 
+    // The sanitized pane is live whenever there is text, including while editing
+    const hasText = state.rawText.length > 0;
+    emptyState.hidden = hasText;
+    sanitizedOutput.hidden = !hasText;
+    btnDownload.disabled = !hasText;
+
     // Show/hide zero match notice
     if (state.rawText.trim().length > 0 && totalCount === 0) {
       zeroMatchNotice.hidden = false;
@@ -314,7 +320,14 @@ document.addEventListener('DOMContentLoaded', () => {
       if (state.activeKeptIndex !== null) {
         activateKept(state.activeKeptIndex, state.analysis, renderElements, statusLive);
       } else {
-        activateMatch(state.activeMatchIndex, state.analysis, state.mode, renderElements, 'none', statusLive);
+        activateMatch(
+          state.activeMatchIndex,
+          state.analysis,
+          state.mode,
+          renderElements,
+          'none',
+          statusLive,
+        );
       }
     }
   }
@@ -331,7 +344,11 @@ document.addEventListener('DOMContentLoaded', () => {
     // Use Web Worker for > 50,000 characters if available
     if (worker && text.length > 50_000) {
       const reqId = ++currentWorkerRequestId;
-      worker.postMessage({ id: reqId, text, additionalCandidates: state.aiCandidates });
+      worker.postMessage({
+        id: reqId,
+        text,
+        additionalCandidates: filterVerbatimNames(state.aiNames, text),
+      });
       worker.onmessage = (e: MessageEvent) => {
         if (e.data.id === currentWorkerRequestId) {
           state.analysis = e.data.analysis;
@@ -340,7 +357,7 @@ document.addEventListener('DOMContentLoaded', () => {
         }
       };
     } else {
-      state.analysis = analyze(text, state.aiCandidates);
+      state.analysis = analyze(text, filterVerbatimNames(state.aiNames, text));
       updatePanes();
       callback?.();
     }
@@ -354,10 +371,18 @@ document.addEventListener('DOMContentLoaded', () => {
     sanitizedOutput.hidden = false;
     btnDownload.disabled = false;
     btnEditToggle.textContent = 'Edit';
+    btnEditToggle.disabled = false;
 
     if (state.analysis) {
       updatePanes();
-      activateMatch(state.activeMatchIndex, state.analysis, state.mode, renderElements, 'none', statusLive);
+      activateMatch(
+        state.activeMatchIndex,
+        state.analysis,
+        state.mode,
+        renderElements,
+        'none',
+        statusLive,
+      );
     }
   }
 
@@ -371,6 +396,7 @@ document.addEventListener('DOMContentLoaded', () => {
   }
 
   function exitEditMode(): void {
+    if (sourceInput.value.length === 0) return;
     state.rawText = sourceInput.value;
     runAnalysis(state.rawText, () => {
       enterReviewMode();
@@ -388,6 +414,8 @@ document.addEventListener('DOMContentLoaded', () => {
   // Handle typing with 120ms debounce
   sourceInput.addEventListener('input', () => {
     setStatus('Editing. The sanitized output updates as you type.');
+    btnEditToggle.textContent = 'Review';
+    btnEditToggle.disabled = sourceInput.value.length === 0;
     if (debounceTimer) clearTimeout(debounceTimer);
     debounceTimer = setTimeout(() => {
       state.rawText = sourceInput.value;
@@ -439,8 +467,11 @@ document.addEventListener('DOMContentLoaded', () => {
     const doc = ALL_SAMPLES[currentCorpusIndex];
     const isCsv = doc.name.endsWith('.csv');
     loadDocument(doc.name, doc.text, false, isCsv);
+    const origin = doc.generatedBy.startsWith('gemini')
+      ? `generated with ${doc.generatedBy} from synthetic values`
+      : 'hand-written synthetic data';
     setStatus(
-      `Sample ${currentCorpusIndex + 1} of ${ALL_SAMPLES.length} · generated with Gemini from synthetic values.`,
+      `Sample ${currentCorpusIndex + 1} of ${ALL_SAMPLES.length} · ${doc.kind} · ${origin}.`,
     );
   });
 
@@ -477,7 +508,7 @@ document.addEventListener('DOMContentLoaded', () => {
     state.activeMatchIndex = null;
     state.activeKeptIndex = null;
     state.analysis = null;
-    state.aiCandidates = [];
+    state.aiNames = [];
 
     sourceInput.value = '';
     docFilename.textContent = 'untitled.txt';
@@ -486,7 +517,9 @@ document.addEventListener('DOMContentLoaded', () => {
     sourceHighlighted.hidden = true;
     sourceInput.hidden = false;
     btnDownload.disabled = true;
-    btnEditToggle.textContent = 'Edit';
+    btnEditToggle.textContent = 'Review';
+    btnEditToggle.disabled = true;
+    state.isEditing = true;
     zeroMatchNotice.hidden = true;
     btnToggleKept.setAttribute('aria-pressed', 'false');
     btnToggleKept.disabled = true;
@@ -565,53 +598,56 @@ document.addEventListener('DOMContentLoaded', () => {
   // Esc: clear selection or return from edit mode
   // E: enter edit mode
   window.addEventListener('keydown', (e) => {
-    const isTyping = document.activeElement === sourceInput;
+    const target = e.target as HTMLElement;
 
-    if (isTyping) {
-      if (e.key === 'Escape') {
+    if (target === sourceInput) {
+      if (e.key === 'Escape' && sourceInput.value.length > 0) {
         e.preventDefault();
         exitEditMode();
       }
       return;
     }
 
+    // Leave browser shortcuts and other widgets' own keys alone
+    if (e.ctrlKey || e.metaKey || e.altKey) return;
+    if (target.closest('input, select, textarea, [role="radiogroup"], [role="tablist"]')) return;
+    const inDoc = sourceHighlighted.contains(target) || sanitizedOutput.contains(target);
+    const navKey = ['ArrowRight', 'ArrowLeft', 'Home', 'End'].includes(e.key);
+    if (navKey && !inDoc && target !== document.body) return;
+
     if (!state.analysis || state.analysis.matches.length === 0) return;
     const total = state.analysis.matches.length;
+    const side = sanitizedOutput.contains(target) ? 'sanitized' : 'source';
 
     if (e.key === 'j' || e.key === 'J' || e.key === 'ArrowRight') {
       e.preventDefault();
-      const nextIdx =
-        state.activeMatchIndex === null
-          ? 0
-          : (state.activeMatchIndex + 1) % total;
+      const nextIdx = state.activeMatchIndex === null ? 0 : (state.activeMatchIndex + 1) % total;
       state.activeMatchIndex = nextIdx;
       state.activeKeptIndex = null;
-      activateMatch(nextIdx, state.analysis, state.mode, renderElements, 'source', statusLive);
+      activateMatch(nextIdx, state.analysis, state.mode, renderElements, side, statusLive);
     } else if (e.key === 'k' || e.key === 'K' || e.key === 'ArrowLeft') {
       e.preventDefault();
       const prevIdx =
-        state.activeMatchIndex === null
-          ? total - 1
-          : (state.activeMatchIndex - 1 + total) % total;
+        state.activeMatchIndex === null ? total - 1 : (state.activeMatchIndex - 1 + total) % total;
       state.activeMatchIndex = prevIdx;
       state.activeKeptIndex = null;
-      activateMatch(prevIdx, state.analysis, state.mode, renderElements, 'source', statusLive);
+      activateMatch(prevIdx, state.analysis, state.mode, renderElements, side, statusLive);
     } else if (e.key === 'Home') {
       e.preventDefault();
       state.activeMatchIndex = 0;
       state.activeKeptIndex = null;
-      activateMatch(0, state.analysis, state.mode, renderElements, 'source', statusLive);
+      activateMatch(0, state.analysis, state.mode, renderElements, side, statusLive);
     } else if (e.key === 'End') {
       e.preventDefault();
       state.activeMatchIndex = total - 1;
       state.activeKeptIndex = null;
-      activateMatch(total - 1, state.analysis, state.mode, renderElements, 'source', statusLive);
+      activateMatch(total - 1, state.analysis, state.mode, renderElements, side, statusLive);
     } else if (e.key === 'Escape') {
       e.preventDefault();
       state.activeMatchIndex = null;
       state.activeKeptIndex = null;
       activateMatch(null, state.analysis, state.mode, renderElements, 'none', statusLive);
-    } else if (e.key === 'e' || e.key === 'E') {
+    } else if ((e.key === 'e' || e.key === 'E') && !state.isEditing) {
       e.preventDefault();
       enterEditMode();
     }
@@ -621,7 +657,7 @@ document.addEventListener('DOMContentLoaded', () => {
   const aiController = initOnDeviceAI({
     getText: () => state.rawText,
     onNamesFound: (candidates) => {
-      state.aiCandidates = candidates;
+      state.aiNames = [...new Set([...state.aiNames, ...candidates.map((c) => c.raw)])];
       runAnalysis(state.rawText);
     },
   });

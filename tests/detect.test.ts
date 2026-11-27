@@ -1,13 +1,42 @@
 import { describe, it, expect } from 'vitest';
-import { analyze, detectEmails, detectPhones, detectIPs, detectPAN, detectAadhaar, detectCards } from '../src/engine/detect';
+import {
+  analyze,
+  detectEmails,
+  detectPhones,
+  detectIPs,
+  detectPAN,
+  detectAadhaar,
+  detectCards,
+} from '../src/engine/detect';
 
 describe('Detectors', () => {
   describe('Email', () => {
     it('trims trailing punctuation and ignores invalid emails', () => {
-      const candidates = detectEmails('Contact riya.kapoor@northwind.example, @riya and root@localhost.');
+      const candidates = detectEmails(
+        'Contact riya.kapoor@northwind.example, @riya and root@localhost.',
+      );
       expect(candidates.length).toBe(1);
       expect(candidates[0].raw).toBe('riya.kapoor@northwind.example');
       expect(candidates[0].key).toBe('riya.kapoor@northwind.example');
+    });
+
+    it('does not swallow key=value or quote prefixes in logs', () => {
+      for (const text of ['user=riya@x.example', "email='riya@x.example'", 'to:riya@x.example']) {
+        const candidates = detectEmails(text);
+        expect(candidates.map((c) => c.raw)).toEqual(['riya@x.example']);
+      }
+    });
+
+    it('gives the same alias whether or not a log prefix is attached', () => {
+      const result = analyze('user=riya@x.example then riya@x.example');
+      expect(new Set(result.matches.map((m) => m.key)).size).toBe(1);
+    });
+  });
+
+  describe('IPv6 false positives', () => {
+    it('ignores scope operators but keeps short real addresses', () => {
+      expect(detectIPs('std::vector a::b').length).toBe(0);
+      expect(detectIPs('peer fe80::1 up').map((c) => c.raw)).toEqual(['fe80::1']);
     });
   });
 
@@ -44,7 +73,9 @@ describe('Detectors', () => {
     });
 
     it('matches IPv6 and canonicalizes alias key while ignoring times and MACs', () => {
-      const res = detectIPs('Took 10:42:07, MAC 00:1A:2B:3C:4D:5E, IPv6 2001:db8::1 and 2001:0DB8:0:0:0:0:0:1');
+      const res = detectIPs(
+        'Took 10:42:07, MAC 00:1A:2B:3C:4D:5E, IPv6 2001:db8::1 and 2001:0DB8:0:0:0:0:0:1',
+      );
       expect(res.length).toBe(2);
       expect(res[0].key).toBe('2001:db8::1');
       expect(res[1].key).toBe('2001:db8::1');

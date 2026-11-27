@@ -1,6 +1,12 @@
 import { AnalysisResult } from './engine/detect';
 import { RenderElements } from './render';
-import { RedactionMode, buildAliasMap, replacementFor } from './engine/redact';
+import {
+  MODE_LABEL,
+  RedactionMode,
+  TYPE_LABEL,
+  buildAliasMap,
+  replacementFor,
+} from './engine/redact';
 
 export interface ReviewState {
   activeMatchIndex: number | null;
@@ -23,8 +29,8 @@ export function formatMatchStatus(
   const rep = replacementFor(match, mode, aliasMap);
 
   const type = match.type;
-  const capitalType = type.charAt(0).toUpperCase() + type.slice(1);
-  const detail = match.detail || capitalType;
+  const capitalType = TYPE_LABEL[type];
+  const detail = match.detail && match.detail !== capitalType ? ` · ${match.detail}` : '';
 
   // Compute 1-based index among this type
   let nOfType = 0;
@@ -37,7 +43,7 @@ export function formatMatchStatus(
   const matchNum = matchIndex + 1;
   const totalMatches = analysis.matches.length;
 
-  return `${capitalType} · ${detail} · ${nOfType} of ${typeTotal} · match ${matchNum} of ${totalMatches} → ${rep}`;
+  return `${capitalType}${detail} · ${nOfType} of ${typeTotal} · match ${matchNum} of ${totalMatches} → ${rep}`;
 }
 
 /**
@@ -62,9 +68,11 @@ export function activateMatch(
       m.tabIndex = idx === 0 ? 0 : -1;
     });
 
-    const modeCapital = mode.charAt(0).toUpperCase() + mode.slice(1);
     const count = analysis.matches.length;
-    statusElement.textContent = `${count} replaced · ${modeCapital}. Select a highlight to see its replacement.`;
+    statusElement.textContent =
+      count === 0
+        ? 'No identifiers found.'
+        : `${count} replaced · ${MODE_LABEL[mode]}. Select a highlight to see its replacement.`;
     return;
   }
 
