@@ -1,0 +1,6 @@
+patient_id,name,email,phone,aadhaar,visit_notes
+000417,"Mehta, Anaya",anaya.mehta@clinic.example,+91 99870 21145,4812 0375 5910,"Follow-up in 2 weeks. Prefers SMS."
+000418,"Iyer, Karthik ""KJ""",k.iyer@clinic.example,9876012345,,"Allergic to penicillin.
+Called from 99870 21145 (wife's phone)."
+000419,Sana Qureshi,sana.q@clinic.example,90040 01234,7294 0318 8661,"Paid by card 4012 8888 8888 1881; receipt mailed to anaya.mehta@clinic.example"
+000420,"D'Souza, Leo",,+91 99870 21145,360174529800,"Lab ref 5532 8841 0927 6613, portal login from 192.0.2.55"

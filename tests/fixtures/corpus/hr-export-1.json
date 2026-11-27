@@ -1,0 +1,22 @@
+{
+  "kind": "HR spreadsheet row export as CSV",
+  "text": "emp_id,employee_name,work_email,contact_phone,pan_number,aadhaar_number,notes\nE-101,\"Verma, Rajesh\",rajesh.verma@corp.example,+91 91234 56789,CPKPV1234D,3601 7452 9800,\"Remote office IP: 203.0.113.15, SKU ref HXRDQ4410M\"\nE-102,\"Sen, Arpita\",arpita.sen@corp.example,+91 98765 43210,APKPS5678M,4812 0375 5910,\"Invoice ref 529104471862, desk phone ext 5543\"",
+  "expected": [
+    { "type": "email", "value": "rajesh.verma@corp.example" },
+    { "type": "phone", "value": "+91 91234 56789" },
+    { "type": "pan", "value": "CPKPV1234D" },
+    { "type": "aadhaar", "value": "3601 7452 9800" },
+    { "type": "ip", "value": "203.0.113.15" },
+    { "type": "email", "value": "arpita.sen@corp.example" },
+    { "type": "phone", "value": "+91 98765 43210" },
+    { "type": "pan", "value": "APKPS5678M" },
+    { "type": "aadhaar", "value": "4812 0375 5910" }
+  ],
+  "negatives": [
+    "HXRDQ4410M",
+    "529104471862",
+    "5543"
+  ],
+  "generatedBy": "hand-written",
+  "generatedAt": "2026-11-27T10:00:00Z"
+}

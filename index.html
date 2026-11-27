@@ -1,0 +1,207 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Before You Share — Local Redaction Workspace</title>
+    <meta name="description" content="Browser-only privacy workspace. See what will be removed before you share." />
+    <link rel="icon" type="image/svg+xml" href="./favicon.svg" />
+    <link rel="preload" href="./src/fonts/ibm-plex-sans-400.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href="./src/fonts/ibm-plex-sans-600.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href="./src/fonts/ibm-plex-mono-400.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href="./src/fonts/ibm-plex-mono-500.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="stylesheet" href="./src/styles.css" />
+  </head>
+  <body>
+    <div id="app" class="app-container">
+      <!-- Skip link for keyboard accessibility -->
+      <a href="#main-content" class="skip-link">Skip to document workspace</a>
+
+      <!-- Header -->
+      <header class="app-header">
+        <div class="brand">
+          <span class="brand-bar" aria-hidden="true"></span>
+          <h1 class="brand-title">Before You Share</h1>
+        </div>
+
+        <div class="header-actions">
+          <button type="button" id="btn-load-sample" class="btn btn-secondary">Load sample</button>
+          <button type="button" id="btn-another-sample" class="btn btn-secondary" title="Cycle through synthetic test documents">Another sample</button>
+          <button type="button" id="btn-open-file" class="btn btn-secondary">Open file…</button>
+          <input type="file" id="file-input" class="visually-hidden" accept=".txt,.csv,text/plain,text/csv" aria-label="Open text or CSV file" />
+          <button type="button" id="btn-clear" class="btn btn-secondary">Clear</button>
+        </div>
+
+        <div class="privacy-badge" title="This page is blocked from making network requests. Your text stays in this tab.">
+          <span class="privacy-indicator" aria-hidden="true"></span>
+          <span class="privacy-text">Runs locally. Network blocked.</span>
+        </div>
+      </header>
+
+      <!-- Warning/Error Alert Bar -->
+      <div id="error-bar" class="alert-bar" role="alert" hidden>
+        <span id="error-message" class="alert-message"></span>
+        <button type="button" id="btn-dismiss-error" class="alert-dismiss">Dismiss</button>
+      </div>
+
+      <!-- Controls Toolbar -->
+      <section class="app-toolbar" aria-label="Redaction controls">
+        <!-- Mode selector -->
+        <div class="mode-radiogroup" role="radiogroup" aria-label="Redaction mode">
+          <button type="button" role="radio" aria-checked="false" tabindex="-1" class="mode-btn" data-mode="full">Full mask</button>
+          <button type="button" role="radio" aria-checked="false" tabindex="-1" class="mode-btn" data-mode="partial">Partial</button>
+          <button type="button" role="radio" aria-checked="true" tabindex="0" class="mode-btn is-active" data-mode="pseudonym">Pseudonym</button>
+        </div>
+
+        <!-- Entity Counters -->
+        <div class="type-counts" role="toolbar" aria-label="Entity types and matches">
+          <button type="button" class="count-btn" data-type="email" disabled aria-label="Email: 0 matches">
+            <span class="swatch swatch-email" aria-hidden="true"></span>
+            <span class="count-label">Email</span>
+            <span class="count-num" id="cnt-email">0</span>
+          </button>
+          <button type="button" class="count-btn" data-type="phone" disabled aria-label="Phone: 0 matches">
+            <span class="swatch swatch-phone" aria-hidden="true"></span>
+            <span class="count-label">Phone</span>
+            <span class="count-num" id="cnt-phone">0</span>
+          </button>
+          <button type="button" class="count-btn" data-type="ip" disabled aria-label="IP: 0 matches">
+            <span class="swatch swatch-ip" aria-hidden="true"></span>
+            <span class="count-label">IP</span>
+            <span class="count-num" id="cnt-ip">0</span>
+          </button>
+          <button type="button" class="count-btn" data-type="pan" disabled aria-label="PAN: 0 matches">
+            <span class="swatch swatch-pan" aria-hidden="true"></span>
+            <span class="count-label">PAN</span>
+            <span class="count-num" id="cnt-pan">0</span>
+          </button>
+          <button type="button" class="count-btn" data-type="aadhaar" disabled aria-label="Aadhaar: 0 matches">
+            <span class="swatch swatch-aadhaar" aria-hidden="true"></span>
+            <span class="count-label">Aadhaar</span>
+            <span class="count-num" id="cnt-aadhaar">0</span>
+          </button>
+          <button type="button" class="count-btn" data-type="card" disabled aria-label="Card: 0 matches">
+            <span class="swatch swatch-card" aria-hidden="true"></span>
+            <span class="count-label">Card</span>
+            <span class="count-num" id="cnt-card">0</span>
+          </button>
+          <button type="button" class="count-btn" data-type="name" id="btn-count-name" hidden disabled aria-label="Name: 0 matches">
+            <span class="swatch swatch-name" aria-hidden="true"></span>
+            <span class="count-label">Name</span>
+            <span class="count-num" id="cnt-name">0</span>
+          </button>
+        </div>
+
+        <!-- Totals & Kept toggle -->
+        <div class="toolbar-stats">
+          <span id="total-replaced" class="stat-replaced">0 replaced</span>
+          <button type="button" id="btn-toggle-kept" class="btn-kept" aria-pressed="false" title="Show candidates that failed validation and were kept unchanged">
+            Kept <span id="total-kept">0</span>
+          </button>
+        </div>
+
+        <!-- Tier 2 On-device AI -->
+        <div class="toolbar-ai">
+          <button type="button" id="btn-second-look" class="btn btn-ai" title="On-device. Uses Gemini Nano in Chrome. Nothing is sent anywhere.">
+            Second look
+          </button>
+        </div>
+      </section>
+
+      <!-- AI Suggestions banner (Tier 2) -->
+      <div id="ai-suggestions-bar" class="ai-suggestions-bar" hidden>
+        <span id="ai-suggestions-summary" class="ai-suggestions-text"></span>
+        <div class="ai-suggestions-actions">
+          <button type="button" id="btn-ai-add-all" class="btn btn-secondary btn-sm">Add all</button>
+          <button type="button" id="btn-ai-dismiss" class="btn btn-secondary btn-sm">Ignore</button>
+        </div>
+      </div>
+
+      <!-- Mobile Tab Bar (visible < 768px) -->
+      <div class="mobile-tabs" role="tablist" aria-label="Document views" hidden>
+        <button type="button" role="tab" id="tab-original" aria-selected="false" aria-controls="pane-original" class="tab-btn">Original</button>
+        <button type="button" role="tab" id="tab-sanitized" aria-selected="true" aria-controls="pane-sanitized" class="tab-btn is-active">Sanitized</button>
+      </div>
+
+      <!-- Main Document Workspaces -->
+      <main id="main-content" class="workspace-panes">
+        <!-- Original Pane -->
+        <section id="pane-original" class="pane pane-original" role="region" aria-labelledby="heading-original">
+          <div class="pane-header">
+            <div class="pane-title-group">
+              <h2 id="heading-original" class="pane-heading">ORIGINAL</h2>
+              <span id="doc-filename" class="pane-filename">untitled.txt</span>
+            </div>
+            <button type="button" id="btn-edit-toggle" class="btn btn-secondary btn-sm">Edit</button>
+          </div>
+
+          <div class="pane-body">
+            <textarea id="source-input" class="source-textarea" placeholder="Paste text here." spellcheck="false" aria-label="Original document text input"></textarea>
+            <div id="source-highlighted" class="source-view" hidden tabindex="0" role="region" aria-label="Original document with detected matches"></div>
+          </div>
+        </section>
+
+        <!-- Sanitized Pane -->
+        <section id="pane-sanitized" class="pane pane-sanitized is-tab-active" role="region" aria-labelledby="heading-sanitized">
+          <div class="pane-header">
+            <div class="pane-title-group">
+              <h2 id="heading-sanitized" class="pane-heading">SANITIZED</h2>
+              <span id="sanitized-mode-label" class="pane-mode-label">Pseudonym</span>
+            </div>
+            <button type="button" id="btn-download" class="btn btn-primary btn-sm" disabled>Download</button>
+          </div>
+
+          <div class="pane-body">
+            <!-- Empty state -->
+            <div id="empty-state" class="empty-state">
+              <h3 class="empty-headline">Paste text, open a .txt or .csv file, or load a sample.</h3>
+              <p class="empty-subtext">Nothing leaves this tab. Detection, redaction and the download all happen in your browser.</p>
+              <div class="empty-action">
+                <button type="button" id="btn-empty-load-sample" class="btn btn-primary">Load sample</button>
+              </div>
+              <dl class="empty-rules">
+                <dt>Detects:</dt>
+                <dd>Email, phone (India mobile, or international with +), IPv4 and IPv6, PAN, Aadhaar, payment cards.</dd>
+                <dt>Checks:</dt>
+                <dd>Luhn and issuer prefix for cards, Verhoeff for Aadhaar, holder type for PAN.</dd>
+              </dl>
+            </div>
+
+            <!-- Zero match notice -->
+            <div id="zero-match-notice" class="zero-match-notice" hidden>
+              No identifiers found. The output is identical to the input.
+            </div>
+
+            <!-- Sanitized output view -->
+            <div id="sanitized-output" class="sanitized-view" hidden tabindex="0" role="region" aria-label="Sanitized document output"></div>
+          </div>
+        </section>
+      </main>
+
+      <!-- Status Bar Footer -->
+      <footer class="app-statusbar">
+        <div class="status-left">
+          <div id="status-live" class="status-text" role="status" aria-live="polite">
+            Paste text, open a .txt or .csv file, or load a sample.
+          </div>
+          <button type="button" id="btn-mobile-show-sanitized" class="btn btn-secondary btn-sm mobile-only" hidden>
+            Show in sanitized
+          </button>
+        </div>
+
+        <div class="status-right">
+          <div class="kbd-shortcuts" aria-hidden="true">
+            <kbd>J</kbd> <kbd>K</kbd> next, previous <kbd>Esc</kbd> clear <kbd>E</kbd> edit
+          </div>
+        </div>
+      </footer>
+
+      <!-- Drag & drop full window overlay -->
+      <div id="drop-overlay" class="drop-overlay" hidden>
+        <div class="drop-message">Drop a .txt or .csv file to open it</div>
+      </div>
+    </div>
+
+    <script type="module" src="./src/main.ts"></script>
+  </body>
+</html>

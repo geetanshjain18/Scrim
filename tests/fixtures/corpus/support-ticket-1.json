@@ -1,0 +1,20 @@
+{
+  "kind": "support ticket",
+  "text": "Support Request #9021 Customer: Priya Sharma <priya.sharma@westwind.example>\nUrgent callback requested at +91 98330 12345 regarding billing issue.\nCard billed: 4012 8888 8888 1881. Alternate phone: +44 1632 960123.\nCustomer PAN on file is BPKPS1234C and Aadhaar is 7294 0318 8661.\nInternal tracking ref 1732612440. Attempted gateway IP 198.51.100.22.\nInvalid card ref 5532 8841 0927 6613 and invalid invoice 529104471862.",
+  "expected": [
+    { "type": "email", "value": "priya.sharma@westwind.example" },
+    { "type": "phone", "value": "+91 98330 12345" },
+    { "type": "card", "value": "4012 8888 8888 1881" },
+    { "type": "phone", "value": "+44 1632 960123" },
+    { "type": "pan", "value": "BPKPS1234C" },
+    { "type": "aadhaar", "value": "7294 0318 8661" },
+    { "type": "ip", "value": "198.51.100.22" }
+  ],
+  "negatives": [
+    "1732612440",
+    "5532 8841 0927 6613",
+    "529104471862"
+  ],
+  "generatedBy": "hand-written",
+  "generatedAt": "2026-11-27T10:00:00Z"
+}
