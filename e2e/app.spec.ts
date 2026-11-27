@@ -4,7 +4,7 @@ import { resolve } from 'node:path';
 
 test.describe('Scrim — E2E Test Suite', () => {
   test.beforeEach(async ({ page }) => {
-    await page.goto('/');
+    await page.goto('/app.html');
   });
 
   test('1. Load sample gives 18 replaced, correct counts, and Kept 3', async ({ page }) => {
@@ -270,7 +270,7 @@ test.describe('Scrim — E2E Test Suite', () => {
     page,
   }) => {
     await page.setViewportSize({ width: 375, height: 667 });
-    await page.goto('/');
+    await page.goto('/app.html');
 
     await page.click('#btn-empty-load-sample');
 

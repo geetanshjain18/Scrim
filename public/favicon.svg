@@ -2,7 +2,7 @@
   <style>
     .bg { fill: #f8f2e5; }
     .ink { fill: #1e2433; }
-    .bar { fill: #b83a26; }
+    .bar { fill: #ad3420; }
     @media (prefers-color-scheme: dark) {
       .bg { fill: #141a26; }
       .ink { fill: #ede6d6; }

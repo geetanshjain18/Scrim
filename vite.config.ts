@@ -19,6 +19,13 @@ export default defineConfig({
   base: './',
   build: {
     assetsInlineLimit: 0,
+    rollupOptions: {
+      // Landing page at the site root, workspace at /app.html
+      input: {
+        landing: 'index.html',
+        app: 'app.html',
+      },
+    },
   },
   plugins: [cspPlugin()],
   worker: {

@@ -88,18 +88,25 @@ Every Google integration adheres to four non-negotiable principles:
 
 ---
 
-## Real Lighthouse CI Scores
+## Pages
 
-Audited locally using Lighthouse CI Desktop preset (`staticDistDir: ./dist`, 3 runs):
+| Path        | What it is                                                                                     |
+| :---------- | :--------------------------------------------------------------------------------------------- |
+| `/`         | Landing page: a Three.js stage with a lit document behind a cloth scrim, a live demo, and docs |
+| `/app.html` | The redaction workspace                                                                        |
 
-| Category           | Score         | Status                   |
-| :----------------- | :------------ | :----------------------- |
-| **Performance**    | **100** / 100 | ✅ Pass (threshold ≥ 90) |
-| **Accessibility**  | **100** / 100 | ✅ Pass (threshold ≥ 95) |
-| **Best Practices** | **100** / 100 | ✅ Pass (threshold ≥ 95) |
-| **SEO**            | **91** / 100  | ✅ Pass (threshold ≥ 90) |
+The landing page loads Three.js as a separate chunk after first paint, so the headline renders immediately. Without WebGL, a static poster stays in place, and with reduced motion the scene renders as a still frame. "Open the workspace" raises the scrim, moves the camera into the document and wipes into the workspace. Everything is bundled locally, so the page still makes no network requests after load.
 
-Report link: [Lighthouse CI Temporary Public Storage Report](https://storage.googleapis.com/lighthouse-infrastructure.appspot.com/reports/1795762884222-89920.report.html)
+## Lighthouse Scores
+
+Measured locally with Lighthouse CI (desktop preset, `staticDistDir: ./dist`, 3 runs per page). Lowest of the three runs:
+
+| Page        | Performance | Accessibility | Best Practices | SEO |
+| :---------- | :---------- | :------------ | :------------- | :-- |
+| `/app.html` | 100         | 100           | 100            | 91  |
+| `/`         | 89          | 100           | 100            | 91  |
+
+The landing page's remaining blocking time is WebGL start-up (context creation, shader compilation, and evaluating the Three.js chunk), measured in a headless browser that renders WebGL in software.
 
 ---
 

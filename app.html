@@ -1,0 +1,490 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Scrim — See what's hidden before you share</title>
+    <meta
+      name="description"
+      content="Scrim finds emails, phone numbers, IP addresses, PAN, Aadhaar and card numbers in your text and redacts them entirely in your browser."
+    />
+    <meta name="color-scheme" content="light dark" />
+    <link rel="icon" type="image/svg+xml" href="./favicon.svg" />
+    <script src="./theme-init.js"></script>
+    <link
+      rel="preload"
+      href="./src/fonts/ibm-plex-sans-400.woff2"
+      as="font"
+      type="font/woff2"
+      crossorigin
+    />
+    <link
+      rel="preload"
+      href="./src/fonts/ibm-plex-sans-600.woff2"
+      as="font"
+      type="font/woff2"
+      crossorigin
+    />
+    <link
+      rel="preload"
+      href="./src/fonts/ibm-plex-mono-400.woff2"
+      as="font"
+      type="font/woff2"
+      crossorigin
+    />
+    <link
+      rel="preload"
+      href="./src/fonts/fraunces-600.woff2"
+      as="font"
+      type="font/woff2"
+      crossorigin
+    />
+    <link rel="stylesheet" href="./src/styles.css" />
+  </head>
+  <body>
+    <div id="app" class="app">
+      <a href="#main-content" class="skip-link">Skip to the document</a>
+
+      <header class="masthead">
+        <div class="brand">
+          <svg class="brand-mark" viewBox="0 0 24 20" width="24" height="20" aria-hidden="true">
+            <rect x="0" y="1" width="24" height="2.5" class="brand-line" />
+            <rect x="0" y="8" width="15" height="4.5" class="brand-bar" />
+            <rect x="17.5" y="9" width="6.5" height="2.5" class="brand-line" />
+            <rect x="0" y="16.5" width="17" height="2.5" class="brand-line" />
+          </svg>
+          <div class="brand-text">
+            <h1 class="brand-title">Scrim</h1>
+            <p class="brand-tagline">See what's hidden before you share.</p>
+          </div>
+        </div>
+
+        <nav class="header-actions" aria-label="Document">
+          <button type="button" id="btn-load-sample" class="btn btn-secondary">Load sample</button>
+          <button
+            type="button"
+            id="btn-another-sample"
+            class="btn btn-secondary"
+            title="Cycle through synthetic test documents"
+          >
+            Another sample
+          </button>
+          <button type="button" id="btn-open-file" class="btn btn-secondary">Open file…</button>
+          <input
+            type="file"
+            id="file-input"
+            class="visually-hidden"
+            accept=".txt,.csv,text/plain,text/csv"
+            aria-label="Open text or CSV file"
+          />
+          <button type="button" id="btn-clear" class="btn btn-quiet">Clear</button>
+        </nav>
+
+        <div class="masthead-end">
+          <div
+            class="privacy-badge"
+            title="This page is blocked from making network requests. Your text stays in this tab."
+          >
+            <span class="privacy-indicator" aria-hidden="true"></span>
+            <span class="privacy-text">Runs locally. Network blocked.</span>
+          </div>
+
+          <div class="theme-switch" id="theme-switch" role="radiogroup" aria-label="Colour theme">
+            <button
+              type="button"
+              role="radio"
+              class="theme-btn"
+              data-theme-choice="system"
+              aria-checked="true"
+              aria-label="Match system theme"
+              title="Match system"
+            >
+              <svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true">
+                <rect x="1.75" y="2.75" width="12.5" height="8.5" rx="1" />
+                <path d="M5.5 13.75h5M8 11.25v2.5" />
+              </svg>
+            </button>
+            <button
+              type="button"
+              role="radio"
+              class="theme-btn"
+              data-theme-choice="light"
+              aria-checked="false"
+              aria-label="Manila theme (light)"
+              title="Manila (light)"
+              tabindex="-1"
+            >
+              <svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true">
+                <circle cx="8" cy="8" r="2.75" />
+                <path
+                  d="M8 1.5v1.5M8 13v1.5M1.5 8H3M13 8h1.5M3.4 3.4l1.06 1.06M11.54 11.54l1.06 1.06M3.4 12.6l1.06-1.06M11.54 4.46l1.06-1.06"
+                />
+              </svg>
+            </button>
+            <button
+              type="button"
+              role="radio"
+              class="theme-btn"
+              data-theme-choice="dark"
+              aria-checked="false"
+              aria-label="Midnight theme (dark)"
+              title="Midnight (dark)"
+              tabindex="-1"
+            >
+              <svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true">
+                <path d="M13.25 9.6A5.5 5.5 0 0 1 6.4 2.75a5.5 5.5 0 1 0 6.85 6.85Z" />
+              </svg>
+            </button>
+          </div>
+        </div>
+      </header>
+
+      <div id="error-bar" class="alert-bar" role="alert" hidden>
+        <span id="error-message" class="alert-message"></span>
+        <button type="button" id="btn-dismiss-error" class="alert-dismiss">Dismiss</button>
+      </div>
+
+      <div id="ai-suggestions-bar" class="ai-suggestions-bar" hidden>
+        <span id="ai-suggestions-summary" class="ai-suggestions-text"></span>
+        <div class="ai-suggestions-actions">
+          <button type="button" id="btn-ai-add-all" class="btn btn-secondary btn-sm">
+            Add all
+          </button>
+          <button type="button" id="btn-ai-dismiss" class="btn btn-secondary btn-sm">Ignore</button>
+        </div>
+      </div>
+
+      <div class="layout">
+        <aside class="rail" aria-label="Redaction controls">
+          <section class="rail-block">
+            <h2 class="rail-label">Mode</h2>
+            <div class="mode-radiogroup" role="radiogroup" aria-label="Redaction mode">
+              <button
+                type="button"
+                role="radio"
+                aria-checked="false"
+                tabindex="-1"
+                class="mode-btn"
+                data-mode="full"
+              >
+                Full
+              </button>
+              <button
+                type="button"
+                role="radio"
+                aria-checked="false"
+                tabindex="-1"
+                class="mode-btn"
+                data-mode="partial"
+              >
+                Partial
+              </button>
+              <button
+                type="button"
+                role="radio"
+                aria-checked="true"
+                tabindex="0"
+                class="mode-btn is-active"
+                data-mode="pseudonym"
+              >
+                Pseudonym
+              </button>
+            </div>
+            <p class="rail-note" id="mode-hint">Recurring values keep the same alias.</p>
+          </section>
+
+          <section class="rail-block">
+            <h2 class="rail-label">Detections</h2>
+            <div class="ledger type-counts" role="toolbar" aria-label="Entity types and matches">
+              <button
+                type="button"
+                class="count-btn t-email"
+                data-type="email"
+                disabled
+                aria-label="Email: 0 matches"
+              >
+                <span class="swatch" aria-hidden="true"></span>
+                <span class="count-label">Email</span>
+                <span class="count-num" id="cnt-email">0</span>
+                <span class="count-bar" aria-hidden="true"><span></span></span>
+              </button>
+              <button
+                type="button"
+                class="count-btn t-phone"
+                data-type="phone"
+                disabled
+                aria-label="Phone: 0 matches"
+              >
+                <span class="swatch" aria-hidden="true"></span>
+                <span class="count-label">Phone</span>
+                <span class="count-num" id="cnt-phone">0</span>
+                <span class="count-bar" aria-hidden="true"><span></span></span>
+              </button>
+              <button
+                type="button"
+                class="count-btn t-ip"
+                data-type="ip"
+                disabled
+                aria-label="IP: 0 matches"
+              >
+                <span class="swatch" aria-hidden="true"></span>
+                <span class="count-label">IP address</span>
+                <span class="count-num" id="cnt-ip">0</span>
+                <span class="count-bar" aria-hidden="true"><span></span></span>
+              </button>
+              <button
+                type="button"
+                class="count-btn t-pan"
+                data-type="pan"
+                disabled
+                aria-label="PAN: 0 matches"
+              >
+                <span class="swatch" aria-hidden="true"></span>
+                <span class="count-label">PAN</span>
+                <span class="count-num" id="cnt-pan">0</span>
+                <span class="count-bar" aria-hidden="true"><span></span></span>
+              </button>
+              <button
+                type="button"
+                class="count-btn t-aadhaar"
+                data-type="aadhaar"
+                disabled
+                aria-label="Aadhaar: 0 matches"
+              >
+                <span class="swatch" aria-hidden="true"></span>
+                <span class="count-label">Aadhaar</span>
+                <span class="count-num" id="cnt-aadhaar">0</span>
+                <span class="count-bar" aria-hidden="true"><span></span></span>
+              </button>
+              <button
+                type="button"
+                class="count-btn t-card"
+                data-type="card"
+                disabled
+                aria-label="Card: 0 matches"
+              >
+                <span class="swatch" aria-hidden="true"></span>
+                <span class="count-label">Payment card</span>
+                <span class="count-num" id="cnt-card">0</span>
+                <span class="count-bar" aria-hidden="true"><span></span></span>
+              </button>
+              <button
+                type="button"
+                class="count-btn t-name"
+                data-type="name"
+                id="btn-count-name"
+                hidden
+                disabled
+                aria-label="Name: 0 matches"
+              >
+                <span class="swatch" aria-hidden="true"></span>
+                <span class="count-label">Name</span>
+                <span class="count-num" id="cnt-name">0</span>
+                <span class="count-bar" aria-hidden="true"><span></span></span>
+              </button>
+            </div>
+
+            <div class="ledger-total toolbar-stats">
+              <span id="total-replaced" class="stat-replaced">0 replaced</span>
+              <button
+                type="button"
+                id="btn-toggle-kept"
+                class="btn-kept"
+                aria-pressed="false"
+                title="Show candidates that failed validation and were left unchanged"
+              >
+                Kept <span id="total-kept">0</span>
+              </button>
+            </div>
+          </section>
+
+          <section class="rail-block rail-ai">
+            <h2 class="rail-label">On-device check</h2>
+            <button
+              type="button"
+              id="btn-second-look"
+              class="btn btn-secondary btn-ai"
+              title="On-device. Uses Gemini Nano in Chrome. Nothing is sent anywhere."
+            >
+              Second look
+            </button>
+            <p class="rail-note">
+              Finds names with Gemini Nano in Chrome, on this device. Nothing is sent anywhere.
+            </p>
+          </section>
+        </aside>
+
+        <div class="mobile-tabs" role="tablist" aria-label="Document views">
+          <button
+            type="button"
+            role="tab"
+            id="tab-original"
+            aria-selected="false"
+            aria-controls="pane-original"
+            class="tab-btn"
+          >
+            Original
+          </button>
+          <button
+            type="button"
+            role="tab"
+            id="tab-sanitized"
+            aria-selected="true"
+            aria-controls="pane-sanitized"
+            class="tab-btn is-active"
+          >
+            Sanitized
+          </button>
+        </div>
+
+        <main id="main-content" class="workspace-panes">
+          <svg class="link-layer" id="link-layer" aria-hidden="true">
+            <path id="link-path" class="link-path" d="" />
+            <circle id="link-start" class="link-dot" r="3.5" cx="-10" cy="-10" />
+            <circle id="link-end" class="link-dot" r="3.5" cx="-10" cy="-10" />
+          </svg>
+
+          <section
+            id="pane-original"
+            class="pane pane-original"
+            role="region"
+            aria-labelledby="heading-original"
+          >
+            <div class="pane-header">
+              <div class="pane-title-group">
+                <span class="pane-index" aria-hidden="true">01</span>
+                <h2 id="heading-original" class="pane-heading">Original</h2>
+                <span id="doc-filename" class="pane-filename">untitled.txt</span>
+              </div>
+              <button type="button" id="btn-edit-toggle" class="btn btn-secondary btn-sm" disabled>
+                Review
+              </button>
+            </div>
+
+            <div class="pane-body">
+              <textarea
+                id="source-input"
+                class="source-textarea"
+                placeholder="Paste text here."
+                spellcheck="false"
+                aria-label="Original document text input"
+              ></textarea>
+              <div
+                id="source-highlighted"
+                class="source-view"
+                hidden
+                tabindex="0"
+                role="region"
+                aria-label="Original document with detected matches"
+              ></div>
+            </div>
+          </section>
+
+          <section
+            id="pane-sanitized"
+            class="pane pane-sanitized is-tab-active"
+            role="region"
+            aria-labelledby="heading-sanitized"
+          >
+            <div class="stamp" id="stamp" aria-hidden="true">Sanitized</div>
+            <div class="pane-header">
+              <div class="pane-title-group">
+                <span class="pane-index" aria-hidden="true">02</span>
+                <h2 id="heading-sanitized" class="pane-heading">Sanitized</h2>
+                <span id="sanitized-mode-label" class="pane-mode-label">Pseudonym</span>
+              </div>
+              <button type="button" id="btn-download" class="btn btn-primary btn-sm" disabled>
+                Download
+              </button>
+            </div>
+
+            <div class="pane-body">
+              <div id="empty-state" class="empty-state">
+                <svg
+                  class="empty-art"
+                  viewBox="0 0 120 72"
+                  width="120"
+                  height="72"
+                  aria-hidden="true"
+                >
+                  <rect x="0" y="4" width="120" height="5" class="empty-line" />
+                  <rect x="0" y="20" width="44" height="5" class="empty-line" />
+                  <rect x="52" y="17" width="44" height="11" class="empty-bar" />
+                  <rect x="104" y="20" width="16" height="5" class="empty-line" />
+                  <rect x="0" y="36" width="96" height="5" class="empty-line" />
+                  <rect x="0" y="52" width="28" height="5" class="empty-line" />
+                  <rect x="36" y="49" width="38" height="11" class="empty-bar empty-bar-2" />
+                  <rect x="82" y="52" width="38" height="5" class="empty-line" />
+                </svg>
+                <h3 class="empty-headline">
+                  Paste text, open a .txt or .csv file, or load a sample.
+                </h3>
+                <p class="empty-subtext">
+                  Nothing leaves this tab. Detection, redaction and the download all happen in your
+                  browser.
+                </p>
+                <div class="empty-action">
+                  <button type="button" id="btn-empty-load-sample" class="btn btn-primary">
+                    Load sample
+                  </button>
+                </div>
+                <dl class="empty-rules">
+                  <dt>Detects</dt>
+                  <dd>
+                    Email, phone (India mobile, or international with +), IPv4 and IPv6, PAN,
+                    Aadhaar, payment cards.
+                  </dd>
+                  <dt>Checks</dt>
+                  <dd>
+                    Luhn and issuer prefix for cards, Verhoeff for Aadhaar, holder type for PAN.
+                  </dd>
+                </dl>
+              </div>
+
+              <div id="zero-match-notice" class="zero-match-notice" hidden>
+                No identifiers found. The output is identical to the input.
+              </div>
+
+              <div
+                id="sanitized-output"
+                class="sanitized-view"
+                hidden
+                tabindex="0"
+                role="region"
+                aria-label="Sanitized document output"
+              ></div>
+            </div>
+          </section>
+        </main>
+      </div>
+
+      <footer class="app-statusbar">
+        <div class="status-left">
+          <div id="status-live" class="status-text" role="status" aria-live="polite">
+            Paste text, open a .txt or .csv file, or load a sample.
+          </div>
+          <button
+            type="button"
+            id="btn-mobile-show-sanitized"
+            class="btn btn-secondary btn-sm mobile-only"
+            hidden
+          >
+            Show in sanitized
+          </button>
+        </div>
+
+        <div class="status-right">
+          <div class="kbd-shortcuts" aria-hidden="true">
+            <kbd>J</kbd> <kbd>K</kbd> next, previous <kbd>Esc</kbd> clear <kbd>E</kbd> edit
+          </div>
+        </div>
+      </footer>
+
+      <div id="drop-overlay" class="drop-overlay" hidden>
+        <div class="drop-message">Drop a .txt or .csv file to open it</div>
+      </div>
+    </div>
+
+    <script type="module" src="./src/main.ts"></script>
+  </body>
+</html>

@@ -1,170 +1,7 @@
 /* Scrim — case-file workspace
-   Manila (light) and Midnight (dark). Navy ink instead of black, a rubber-stamp
-   vermilion for the one primary action and the active link, and one hue per
-   entity type. Every colour pair below clears WCAG AA in its theme. */
+   Manila (light) and Midnight (dark) palettes live in tokens.css. */
 
-@font-face {
-  font-family: 'IBM Plex Sans';
-  font-weight: 400;
-  font-display: swap;
-  src: url('./fonts/ibm-plex-sans-400.woff2') format('woff2');
-}
-@font-face {
-  font-family: 'IBM Plex Sans';
-  font-weight: 600;
-  font-display: swap;
-  src: url('./fonts/ibm-plex-sans-600.woff2') format('woff2');
-}
-@font-face {
-  font-family: 'IBM Plex Mono';
-  font-weight: 400;
-  font-display: swap;
-  src: url('./fonts/ibm-plex-mono-400.woff2') format('woff2');
-}
-@font-face {
-  font-family: 'IBM Plex Mono';
-  font-weight: 500;
-  font-display: swap;
-  src: url('./fonts/ibm-plex-mono-500.woff2') format('woff2');
-}
-@font-face {
-  font-family: 'Fraunces';
-  font-weight: 600;
-  font-display: swap;
-  src: url('./fonts/fraunces-600.woff2') format('woff2');
-}
-
-/* Tokens ------------------------------------------------------------------ */
-
-:root {
-  color-scheme: light;
-
-  --desk: #ebe3d1;
-  --surface: #fffdf8;
-  --sunk: #f6f0e3;
-  --rail: #f8f2e5;
-  --ink: #1e2433;
-  --ink-2: #474e60;
-  --muted: #5a5f70;
-  --rule: #ddd3be;
-  --rule-strong: #c5b99c;
-  --accent: #b83a26;
-  --accent-hover: #9c2f1d;
-  --on-accent: #fffdf8;
-  --focus: #b83a26;
-  --ok: #2c7a3d;
-  --warn-bg: #fbefd6;
-  --warn-rule: #d9b46a;
-  --tint: 12%;
-  --tint-active: 24%;
-  --overlay: rgb(235 227 209 / 0.94);
-  --shadow: 0 1px 0 rgb(30 36 51 / 0.04), 0 8px 24px -16px rgb(30 36 51 / 0.25);
-
-  --c-email: #2c5b8c;
-  --c-phone: #2f6b3e;
-  --c-ip: #5a4893;
-  --c-pan: #7a5a0e;
-  --c-aadhaar: #17696c;
-  --c-card: #962a5b;
-  --c-name: #545049;
-
-  --font-ui: 'IBM Plex Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
-  --font-doc: 'IBM Plex Mono', Menlo, Consolas, monospace;
-  --font-display: 'Fraunces', Georgia, 'Times New Roman', serif;
-
-  --ease-out: cubic-bezier(0.2, 0.7, 0.2, 1);
-  --radius: 4px;
-}
-
-@media (prefers-color-scheme: dark) {
-  :root:not([data-theme='light']) {
-    color-scheme: dark;
-
-    --desk: #0d111a;
-    --surface: #141a26;
-    --sunk: #1b2232;
-    --rail: #171e2c;
-    --ink: #ede6d6;
-    --ink-2: #c3bcab;
-    --muted: #958f82;
-    --rule: #262e40;
-    --rule-strong: #3a4459;
-    --accent: #f0775d;
-    --accent-hover: #ff8f77;
-    --on-accent: #1a0d08;
-    --focus: #f0775d;
-    --ok: #74c487;
-    --warn-bg: #2b2414;
-    --warn-rule: #6d5726;
-    --tint: 18%;
-    --tint-active: 32%;
-    --overlay: rgb(13 17 26 / 0.94);
-    --shadow: 0 1px 0 rgb(0 0 0 / 0.3), 0 12px 32px -18px rgb(0 0 0 / 0.8);
-
-    --c-email: #88b0dd;
-    --c-phone: #8dc597;
-    --c-ip: #b0a1e4;
-    --c-pan: #dab868;
-    --c-aadhaar: #6cc6c4;
-    --c-card: #ea8fb8;
-    --c-name: #b6b1a6;
-  }
-}
-
-:root[data-theme='dark'] {
-  color-scheme: dark;
-
-  --desk: #0d111a;
-  --surface: #141a26;
-  --sunk: #1b2232;
-  --rail: #171e2c;
-  --ink: #ede6d6;
-  --ink-2: #c3bcab;
-  --muted: #958f82;
-  --rule: #262e40;
-  --rule-strong: #3a4459;
-  --accent: #f0775d;
-  --accent-hover: #ff8f77;
-  --on-accent: #1a0d08;
-  --focus: #f0775d;
-  --ok: #74c487;
-  --warn-bg: #2b2414;
-  --warn-rule: #6d5726;
-  --tint: 18%;
-  --tint-active: 32%;
-  --overlay: rgb(13 17 26 / 0.94);
-  --shadow: 0 1px 0 rgb(0 0 0 / 0.3), 0 12px 32px -18px rgb(0 0 0 / 0.8);
-
-  --c-email: #88b0dd;
-  --c-phone: #8dc597;
-  --c-ip: #b0a1e4;
-  --c-pan: #dab868;
-  --c-aadhaar: #6cc6c4;
-  --c-card: #ea8fb8;
-  --c-name: #b6b1a6;
-}
-
-.t-email {
-  --c: var(--c-email);
-}
-.t-phone {
-  --c: var(--c-phone);
-}
-.t-ip {
-  --c: var(--c-ip);
-}
-.t-pan {
-  --c: var(--c-pan);
-}
-.t-aadhaar {
-  --c: var(--c-aadhaar);
-}
-.t-card {
-  --c: var(--c-card);
-}
-.t-name {
-  --c: var(--c-name);
-}
+@import './tokens.css';
 
 /* Base -------------------------------------------------------------------- */
 
@@ -1298,5 +1135,37 @@ kbd {
 
   .mobile-only {
     display: inline-flex;
+  }
+}
+
+/* Arrival from the landing page: the vermilion wipe that covered the
+   landing slides off to the right, uncovering the workspace. */
+.is-arriving body::after {
+  content: '';
+  position: fixed;
+  inset: 0;
+  z-index: 1000;
+  background: var(--accent);
+  pointer-events: none;
+  animation: arrive-wipe 620ms 60ms cubic-bezier(0.7, 0, 0.2, 1) forwards;
+}
+
+.is-arriving .app {
+  animation: arrive-lift 700ms 120ms var(--ease-out) both;
+}
+
+@keyframes arrive-wipe {
+  from {
+    transform: translateX(0);
+  }
+  to {
+    transform: translateX(101%);
+    visibility: hidden;
+  }
+}
+
+@keyframes arrive-lift {
+  from {
+    transform: translateY(14px);
   }
 }
